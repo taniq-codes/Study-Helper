@@ -93,7 +93,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,sv
 </nav>
 
 <div id="m1" role="tabpanel" aria-labelledby="t1"><p class="module-intro"><b>Module 1 · Foundations.</b> Identify the main parts, then trace how lap and wave windings connect the armature to the commutator.</p><section class="card" id="exploded-view"><h2>Exploded view</h2>
-<div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="100"><button id="exr">Reset explode view</button></div>
+<div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="0"><button id="exr">Reset explode view</button></div>
 <svg id="m" role="img" aria-label="Isometric cutaway of a four pole DC generator. Select a numbered part, or use the part buttons below, to read its function."></svg>
 <div class="row" id="parts"></div>
 <small>3D view: drag to orbit, use arrow keys to turn, and hold Ctrl while scrolling to zoom. Select a component in the model or use the buttons to inspect its function.</small>
@@ -122,8 +122,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,sv
 <ol><li><b>One conductor.</b> It moves right through flux going into the page (N pole). Fleming’s right-hand rule gives an EMF up the page. Under an S pole the flux is reversed, so the EMF is down.</li><li><b>One coil.</b> Its sides sit under opposite poles: up one side, across the back, down the other. The two EMFs add.</li><li><b>All coils.</b> They form one closed loop. The EMFs one way equal the EMFs the other way, so with no load nothing circulates.</li><li><b>Brushes.</b> They touch the points where the EMF direction around the loop flips. At + two streams of current meet and leave; at − they return and split. Like cells in parallel, each stream is one parallel path.</li><li><b>Commutation.</b> As a coil passes a brush it moves to the next pole, its current reverses, and the brush still sees the same polarity. So the output is DC.</li></ol></section>
 
 <section class="card"><h2>Simplifications</h2><ul>
-<li>Sizes and proportions are not to scale; the cut-away removes a sector of the yoke and end shields.</li>
-<li>The 3D model shows 16 bars and 16 commutator segments, not 440 conductors. Slots, terminals, bolts and end connections are omitted or merged.</li>
+<li>Sizes and proportions are not to scale; the 3D view opens the yoke and simplifies the end shields, while the SVG fallback also removes a sector from each shield.</li>
+<li>The 3D model shows 21 winding bundles and 21 commutator segments, not 440 separate conductors. Each bundle is a simplified loop rather than ten individual turns; slot detail and end connections are simplified.</li>
 <li>The winding diagrams use 16 or 17 single-turn coils, not the reference machine’s 440 conductors. The EMF figures use Z = 440.</li>
 <li>Flux density is taken as sinusoidal. Each brush touches one segment, so coils short-circuited during commutation are not shown (Module 3).</li>
 </ul></section>
@@ -267,7 +267,7 @@ function pick(k){sel=k;const p=P[k];
  for(const x of $('parts').children)x.setAttribute('aria-pressed',x.dataset.k===k);draw()}
 for(const k in P){const x=document.createElement('button');x.textContent=(Object.keys(P).indexOf(k)+1)+'. '+P[k][0];x.dataset.k=k;x.onclick=()=>pick(k);$('parts').appendChild(x)}
 $('m').addEventListener('click',e=>{const g=e.target.closest('g');if(g)pick(g.id)});
-$('ex').oninput=draw;$('exr').onclick=()=>{$('ex').value=100;draw()};pick('yoke');
+$('ex').oninput=draw;$('exr').onclick=()=>{$('ex').value=0;draw()};pick('yoke');
 
 /* winding */
 let shown=99,timer=0,type='lap',path=-1,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,flows=[],off=0;

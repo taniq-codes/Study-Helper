@@ -63,33 +63,91 @@ function createGenerator(root, exploded = false) {
   const makePart = (name, offset) => (groups[name] = part(root, name, exploded ? offset : [0, 0, 0]));
 
   const yoke = makePart('yoke', [0, 0, 0]);
-  torusOnX(yoke, 1.58, 0.2, palette.iron, 'yoke', 0, Math.PI * 1.72);
+  const shellStart = Math.PI * 11 / 12;
+  const shellArc = Math.PI * 7 / 6;
+  const shellOuter = new THREE.CylinderGeometry(1.67, 1.67, 2.9, 64, 1, true, shellStart, shellArc);
+  shellOuter.rotateZ(Math.PI / 2);
+  mesh(yoke, shellOuter, palette.iron, 'yoke');
+  const shellInner = new THREE.CylinderGeometry(1.43, 1.43, 2.9, 64, 1, true, shellStart, shellArc);
+  shellInner.rotateZ(Math.PI / 2);
+  const innerWall = mesh(yoke, shellInner, palette.ironDark, 'yoke');
+  innerWall.material.side = THREE.BackSide;
+  innerWall.material.needsUpdate = true;
+  for (const angle of [shellStart, shellStart + shellArc]) {
+    const edge = mesh(yoke, new THREE.BoxGeometry(2.9, 0.24, 0.1), palette.ironDark, 'yoke');
+    edge.position.set(0, 1.55 * Math.cos(angle), 1.55 * Math.sin(angle));
+    edge.rotation.x = angle;
+  }
+
   const poles = makePart('poles', [0, 0.35, 0]);
   const field = makePart('field', [0, 0.72, 0]);
   for (let index = 0; index < 4; index += 1) {
     const angle = index * Math.PI / 2;
+    const poleName = index % 2 ? 'pole-s' : 'pole-n';
     const pole = new THREE.Group();
-    pole.position.set(0, 1.12 * Math.cos(angle), 1.12 * Math.sin(angle));
+    pole.position.set(0, 1.27 * Math.cos(angle), 1.27 * Math.sin(angle));
     pole.rotation.x = angle;
     poles.add(pole);
-    mesh(pole, new THREE.BoxGeometry(0.82, 0.44, 0.31), index % 2 ? palette.south : palette.north, 'poles');
-    mesh(pole, new THREE.BoxGeometry(0.5, 0.62, 0.38), index % 2 ? 0x3c6294 : 0xa84944, 'shoes');
+    mesh(pole, new THREE.BoxGeometry(0.94, 0.52, 0.46), palette.iron, poleName);
+    mesh(pole, new THREE.BoxGeometry(1.02, 0.2, 0.7), palette.steel, index % 2 ? 'shoe-s' : 'shoe-n').position.y = -0.32;
+    mesh(pole, new THREE.BoxGeometry(0.9, 0.035, 0.62), index % 2 ? palette.south : palette.north, poleName).position.y = -0.43;
 
     const coil = new THREE.Group();
-    coil.position.set(0, 1.45 * Math.cos(angle), 1.45 * Math.sin(angle));
+    coil.position.copy(pole.position);
     coil.rotation.x = angle;
     field.add(coil);
-    for (const x of [-0.2, 0, 0.2]) {
-      const winding = mesh(coil, new THREE.TorusGeometry(0.29, 0.045, 8, 30), palette.copper, 'field');
-      winding.rotation.y = Math.PI / 2;
-      winding.position.x = x;
+    for (let turn = 0; turn < 5; turn += 1) {
+      const winding = mesh(coil, new THREE.TorusGeometry(0.31, 0.035, 8, 32), palette.copper, 'field');
+      winding.rotation.x = Math.PI / 2;
+      winding.position.y = -0.12 + turn * 0.085;
+    }
+  }
+
+  const interpoles = makePart('inter', [0, -0.28, 0]);
+  for (let index = 0; index < 4; index += 1) {
+    const angle = Math.PI / 4 + index * Math.PI / 2;
+    const interpoleName = index % 2 ? 'iS' : 'iN';
+    const core = new THREE.Group();
+    core.position.set(0, 1.32 * Math.cos(angle), 1.32 * Math.sin(angle));
+    core.rotation.x = angle;
+    interpoles.add(core);
+    mesh(core, new THREE.BoxGeometry(0.68, 0.34, 0.3), palette.ironDark, interpoleName);
+    mesh(core, new THREE.BoxGeometry(0.75, 0.12, 0.4), palette.steel, interpoleName).position.y = -0.2;
+    for (let turn = 0; turn < 3; turn += 1) {
+      const winding = mesh(core, new THREE.TorusGeometry(0.2, 0.027, 8, 24), palette.copperLight, 'icoil');
+      winding.rotation.x = Math.PI / 2;
+      winding.position.y = -0.06 + turn * 0.08;
     }
   }
 
   const shields = makePart('shield', [1.25, 0, 0]);
+  const bearings = makePart('bearing', [0.2, 0, 0]);
   for (const x of [-1.4, 1.4]) {
-    torusOnX(shields, 1.32, 0.09, palette.steel, 'shield', x);
-    torusOnX(shields, 0.26, 0.1, palette.ironDark, 'bear', x * 1.04);
+    torusOnX(shields, 1.48, 0.075, palette.ironDark, 'shield', x);
+    for (let spoke = 0; spoke < 8; spoke += 1) {
+      const angle = spoke * Math.PI / 4;
+      const rib = mesh(shields, new THREE.BoxGeometry(0.12, 0.95, 0.12), palette.steel, 'shield');
+      rib.position.set(x, 0.88 * Math.cos(angle), 0.88 * Math.sin(angle));
+      rib.rotation.x = angle;
+    }
+    torusOnX(bearings, 0.34, 0.085, palette.steel, 'bearing', x);
+    torusOnX(bearings, 0.2, 0.05, palette.ironDark, 'bearing', x * 1.02);
+  }
+
+  const feet = makePart('foot', [0, -0.35, 0]);
+  for (const x of [-0.95, 0.95]) {
+    const foot = mesh(feet, new THREE.BoxGeometry(0.42, 0.58, 0.75), palette.ironDark, 'foot');
+    foot.position.set(x, -1.62, 0);
+    const pad = mesh(feet, new THREE.BoxGeometry(0.72, 0.12, 1.05), palette.steel, 'foot');
+    pad.position.set(x, -1.96, 0);
+  }
+  const terminals = makePart('terminal', [0, 0.35, 0]);
+  const terminalBox = mesh(terminals, new THREE.BoxGeometry(0.8, 0.32, 0.55), palette.ironDark, 'tbox');
+  terminalBox.position.set(0.15, 1.72, 0);
+  for (let terminal = 0; terminal < 4; terminal += 1) {
+    const name = ['A1', 'A2', 'F1', 'F2'][terminal];
+    const post = mesh(terminals, new THREE.CylinderGeometry(0.065, 0.065, 0.14, 16), palette.copperLight, name);
+    post.position.set(-0.1 + terminal * 0.17, 1.93, 0.08);
   }
 
   const rotor = new THREE.Group();
@@ -97,54 +155,98 @@ function createGenerator(root, exploded = false) {
   rotor.userData.spin = true;
   const core = makePart('core', [0, 0, 0]);
   rotor.add(core);
-  const coreBody = cylinderOnX(core, 0.73, 1.55, palette.iron, 'core');
-  const windingBars = [];
-  for (let index = 0; index < 16; index += 1) {
-    const angle = index * Math.PI / 8;
-    const slot = new THREE.Group();
-    slot.position.set(0, 0.72 * Math.cos(angle), 0.72 * Math.sin(angle));
-    slot.rotation.x = angle;
-    core.add(slot);
-    windingBars.push(mesh(slot, new THREE.BoxGeometry(1.38, 0.11, 0.1), index % 2 ? palette.copper : palette.copperLight, 'wind'));
+  const coreBody = cylinderOnX(core, 0.79, 1.48, palette.iron, 'core');
+  for (let lamination = 0; lamination < 16; lamination += 1) {
+    torusOnX(core, 0.79, 0.018, palette.ironDark, 'core', -0.7 + lamination * 0.093);
   }
-  for (const x of [-0.72, 0.72]) torusOnX(core, 0.75, 0.035, palette.copper, 'wind', x);
+  const coilGroups = [];
+  for (let index = 0; index < 21; index += 1) {
+    const angle = index * Math.PI * 2 / 21;
+    const coil = new THREE.Group();
+    coil.userData.part = 'coil';
+    core.add(coil);
+    const radialPoint = (x, radius, theta) => new THREE.Vector3(x, radius * Math.cos(theta), radius * Math.sin(theta));
+    const radius = 0.82;
+    const span = Math.PI / 2;
+    const endRadius = 0.97;
+    const points = [
+      radialPoint(-0.62, radius, angle),
+      radialPoint(0.62, radius, angle),
+      radialPoint(0.84, endRadius, angle),
+      radialPoint(0.84, endRadius, angle + span),
+      radialPoint(0.62, radius, angle + span),
+      radialPoint(-0.62, radius, angle + span),
+      radialPoint(-0.84, endRadius, angle + span),
+      radialPoint(-0.84, endRadius, angle),
+      radialPoint(-0.62, radius, angle)
+    ];
+    const coilPath = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+    mesh(coil, new THREE.TubeGeometry(coilPath, 48, 0.018, 6, false), palette.copper, 'coil');
+    for (const sideAngle of [angle, angle + span]) {
+      const conductor = cylinderOnX(coil, 0.027, 1.25, palette.copperLight, 'coil', 0, 12);
+      conductor.position.set(0, radius * Math.cos(sideAngle), radius * Math.sin(sideAngle));
+    }
+    coilGroups.push(coil);
+  }
 
   const shaft = makePart('shaft', [-0.2, 0, 0]);
-  cylinderOnX(shaft, 0.13, 3.65, palette.steel, 'shaft');
-  cylinderOnX(shaft, 0.19, 0.2, palette.ironDark, 'coupling', -1.55);
-  cylinderOnX(shaft, 0.19, 0.2, palette.ironDark, 'coupling', 1.55);
+  rotor.add(shaft);
+  cylinderOnX(shaft, 0.14, 4.1, palette.steel, 'shaft');
+  cylinderOnX(shaft, 0.23, 0.32, palette.ironDark, 'coupling', -1.82);
+  cylinderOnX(shaft, 0.23, 0.32, palette.ironDark, 'coupling', 1.82);
 
   const commutator = makePart('comm', [0.8, 0, 0]);
-  for (let index = 0; index < 16; index += 1) {
-    const angle = index * Math.PI / 8;
+  rotor.add(commutator);
+  cylinderOnX(commutator, 0.41, 0.55, palette.ironDark, 'comm', 1.08);
+  for (let index = 0; index < 21; index += 1) {
+    const angle = index * Math.PI * 2 / 21;
     const segment = mesh(
       commutator,
-      new THREE.BoxGeometry(0.42, 0.12, 0.14),
+      new THREE.CylinderGeometry(0.45, 0.45, 0.52, 2, 1, false, angle, Math.PI * 2 / 21 - 0.012),
       index % 2 ? palette.copper : palette.copperLight,
       'comm'
     );
-    segment.position.set(1.06, 0.39 * Math.cos(angle), 0.39 * Math.sin(angle));
-    segment.rotation.x = angle;
-    const insulator = mesh(commutator, new THREE.BoxGeometry(0.43, 0.025, 0.035), palette.mica, 'mica');
-    insulator.position.set(1.06, 0.4 * Math.cos(angle + Math.PI / 16), 0.4 * Math.sin(angle + Math.PI / 16));
+    segment.rotation.z = Math.PI / 2;
+    segment.position.x = 1.08;
+    const insulator = mesh(commutator, new THREE.BoxGeometry(0.54, 0.018, 0.028), palette.mica, 'mica');
+    insulator.position.set(1.08, 0.45 * Math.cos(angle), 0.45 * Math.sin(angle));
     insulator.rotation.x = angle;
   }
 
+  const risers = makePart('riser', [0.8, 0, 0]);
+  rotor.add(risers);
+  for (let index = 0; index < 21; index += 1) {
+    const angle = index * Math.PI * 2 / 21;
+    const riser = cylinderOnX(risers, 0.035, 0.3, palette.copperLight, 'riser', 0.96, 12);
+    riser.position.set(0.96, 0.95 * Math.cos(angle), 0.95 * Math.sin(angle));
+  }
+
   const brushes = makePart('brush', [0.85, 0, 0]);
-  for (const side of [-1, 1]) {
-    const brush = mesh(brushes, new THREE.BoxGeometry(0.3, 0.24, 0.35), palette.carbon, 'brush');
-    brush.position.set(1.06, side * 0.55, 0);
-    const holder = mesh(brushes, new THREE.BoxGeometry(0.4, 0.34, 0.45), palette.steel, 'holder');
-    holder.position.set(1.34, side * 0.68, 0);
+  for (let index = 0; index < 4; index += 1) {
+    const angle = index * Math.PI / 2;
+    const radial = new THREE.Vector3(Math.cos(angle), Math.sin(angle));
+    const brush = mesh(brushes, new THREE.BoxGeometry(0.36, 0.2, 0.28), palette.carbon, 'brush');
+    brush.position.set(1.08, radial.x * 0.51, radial.y * 0.51);
+    brush.rotation.x = angle;
+    const holder = mesh(brushes, new THREE.BoxGeometry(0.5, 0.32, 0.42), palette.steel, 'holder');
+    holder.position.set(1.08, radial.x * 0.72, radial.y * 0.72);
+    holder.rotation.x = angle;
+    const spring = mesh(brushes, new THREE.CylinderGeometry(0.045, 0.045, 0.25, 12), palette.ironDark, 'spring');
+    spring.position.set(1.08, radial.x * 0.98, radial.y * 0.98);
+    spring.rotation.x = angle;
   }
 
   const fan = makePart('fan', [-1, 0, 0]);
+  rotor.add(fan);
+  cylinderOnX(fan, 0.16, 0.14, palette.ironDark, 'fan', -1.48);
   for (let index = 0; index < 8; index += 1) {
-    const blade = mesh(fan, new THREE.BoxGeometry(0.12, 0.12, 0.53), palette.steel, 'fan');
-    blade.position.set(-1.26, 0, 0.36);
-    blade.rotation.x = index * Math.PI / 4;
+    const angle = index * Math.PI / 4;
+    const blade = mesh(fan, new THREE.BoxGeometry(0.15, 0.16, 0.64), palette.steel, 'fan');
+    blade.position.set(-1.48, 0, 0.48);
+    blade.rotation.x = angle;
   }
-  return { groups, rotor, windingBars, coreBody };
+
+  return { groups, rotor, coilGroups, coreBody };
 }
 
 function addArrow(root, start, end, color, opacity = 0.8) {
@@ -300,35 +402,42 @@ function createScene(svg, mode, height) {
     const machine = createGenerator(root, mode === 'exploded');
     model.rotating = machine.rotor;
     model.groups = machine.groups;
-    model.windingBars = machine.windingBars;
+    model.coilGroups = machine.coilGroups;
     model.coreBody = machine.coreBody;
     if (mode === 'bench') {
-      const base = mesh(root, new THREE.BoxGeometry(5.2, 0.16, 2.45), 0x697984, 'bench');
-      base.position.set(0, -1.8, 0);
-      const motor = mesh(root, new THREE.CylinderGeometry(0.54, 0.54, 1.35, 32), 0x3777a7, 'motor');
+      const base = mesh(root, new THREE.BoxGeometry(8.7, 0.16, 4), 0x697984, 'bench');
+      base.position.set(0.15, -2.06, 0);
+      const motor = mesh(root, new THREE.CylinderGeometry(0.56, 0.56, 1.35, 40), 0x3777a7, 'motor');
       motor.rotation.z = Math.PI / 2;
-      motor.position.set(-2.05, -0.65, 0);
-      const coupling = mesh(root, new THREE.CylinderGeometry(0.12, 0.12, 0.6, 20), palette.steel, 'coupling');
+      motor.position.set(-2.85, 0, 0);
+      for (let rib = 0; rib < 9; rib += 1) {
+        cylinderOnX(root, 0.59, 0.055, 0x476984, 'motor', -3.45 + rib * 0.15, 32);
+      }
+      const motorFoot = mesh(root, new THREE.BoxGeometry(1.05, 1.43, 0.85), palette.ironDark, 'motor');
+      motorFoot.position.set(-2.85, -1.275, 0);
+      const coupling = mesh(root, new THREE.CylinderGeometry(0.17, 0.17, 0.42, 24), palette.steel, 'coupling');
       coupling.rotation.z = Math.PI / 2;
-      coupling.position.x = -1.12;
+      coupling.position.x = -2.08;
+      const panel = mesh(root, new THREE.BoxGeometry(2.7, 1.25, 0.16), 0x42515d, 'panel');
+      panel.position.set(2.85, 0.9, -1.65);
       model.meterHands = [];
       for (let index = 0; index < 3; index += 1) {
         const dial = new THREE.Group();
-        dial.position.set(-1.55 + index * 0.88, 1.38, 1.12);
+        dial.position.set(1.95 + index * 0.82, 0.95, -1.53);
         root.add(dial);
-        const face = mesh(dial, new THREE.CylinderGeometry(0.37, 0.37, 0.14, 48), 0xf7f8f6, `m${index}`);
+        const face = mesh(dial, new THREE.CylinderGeometry(0.34, 0.34, 0.12, 48), 0xf7f8f6, `m${index}`);
         face.rotation.x = Math.PI / 2;
         for (let tick = 0; tick <= 10; tick += 1) {
           const angle = -Math.PI * 0.78 + tick * Math.PI * 1.56 / 10;
-          const mark = mesh(dial, new THREE.BoxGeometry(0.018, tick % 5 === 0 ? 0.075 : 0.045, 0.025), 0x38434c, `m${index}`);
-          mark.position.set(Math.sin(angle) * 0.28, Math.cos(angle) * 0.28, 0.09);
+          const mark = mesh(dial, new THREE.BoxGeometry(0.018, tick % 5 === 0 ? 0.07 : 0.04, 0.025), 0x38434c, `m${index}`);
+          mark.position.set(Math.sin(angle) * 0.26, Math.cos(angle) * 0.26, 0.075);
           mark.rotation.z = -angle;
         }
-        const needle = mesh(dial, new THREE.BoxGeometry(0.025, 0.26, 0.025), 0xb64038, `m${index}`);
-        needle.position.set(0, 0.105, 0.115);
+        const needle = mesh(dial, new THREE.BoxGeometry(0.025, 0.24, 0.025), 0xb64038, `m${index}`);
+        needle.position.set(0, 0.095, 0.095);
         model.meterHands.push(needle);
       }
-      root.scale.setScalar(0.8);
+      root.scale.setScalar(0.75);
     }
     if (mode === 'reaction') {
       const origin = [0, 2.15, 0];
@@ -338,6 +447,18 @@ function createScene(svg, mode, height) {
       model.interpoleField = addArrow(root, [0, 2.15, 0.25], [0, 2.15, 0.8], palette.copperLight, 0.8);
     }
   }
+
+  const framing = {
+    bench: [6, 5, 10.2],
+    exploded: [5.6, 4.8, 10.2],
+    winding: [4.8, 3.8, 8],
+    coil: [3.7, 2.9, 5.7],
+    reaction: [5, 4, 8.8],
+    commutation: [3.7, 2.9, 5.7]
+  }[mode] || [4.2, 3.2, 6.7];
+  camera.position.set(...framing);
+  camera.lookAt(0, 0, 0);
+  model.targetDistance = camera.position.length();
 
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth || canvas.parentElement.clientWidth || 1);
@@ -421,8 +542,10 @@ function createScene(svg, mode, height) {
     raycaster.setFromCamera(pointer, camera);
     const hit = raycaster.intersectObjects(root.children, true).find(result => result.object.userData.part);
     if (!hit) return;
-    const aliases = { wind: 'coil', poles: 'N', shoes: 'N', 'slip-ring': 'comm', m0: 'mN', m1: 'mV', m2: 'mA' };
-    const selected = aliases[hit.object.userData.part] || hit.object.userData.part;
+    const partName = hit.object.userData.part;
+    const selected = mode === 'bench'
+      ? ({ 'pole-n': 'N', 'pole-s': 'S', 'shoe-n': 'N', 'shoe-s': 'S', poles: 'N', shoes: 'N', inter: 'iN', terminal: 'tbox', field: 'field', 'slip-ring': 'comm', m0: 'mN', m1: 'mV', m2: 'mA' }[partName] || partName)
+      : ({ 'pole-n': 'poles', 'pole-s': 'poles', 'shoe-n': 'shoes', 'shoe-s': 'shoes', N: 'poles', S: 'poles', iN: 'inter', iS: 'inter', icoil: 'inter', coil: 'wind', bearing: 'bear', 'slip-ring': 'comm' }[partName] || partName);
     if (mode === 'bench') {
       const picker = $('part-picker');
       if (picker && Array.from(picker.options).some(option => option.value === selected)) {
@@ -484,12 +607,19 @@ function updateScene(model, dt) {
     });
   } else if (mode === 'winding' || mode === 'exploded') {
     if (mode === 'winding' && !paused && rotating) rotating.rotation.x += dt * 0.12;
-    if (mode === 'winding' && model.windingBars) {
+    if (mode === 'winding' && model.coilGroups) {
       const progress = $('how3') && $('how3').textContent || '';
       const match = progress.match(/Coil\s+(\d+)\s+\((\d+)\s+of\s+(\d+)\)/);
       const completed = progress.startsWith('Full winding shown');
-      const active = match ? Number(match[1]) - 1 : -1;
-      const count = completed ? model.windingBars.length : match ? Number(match[2]) : 0;
+      const stepCount = match ? Number(match[3]) : 0;
+      const active = match && stepCount > 1
+        ? Math.round((Number(match[1]) - 1) * (model.coilGroups.length - 1) / (stepCount - 1))
+        : match ? 0 : -1;
+      const count = completed
+        ? model.coilGroups.length
+        : match && stepCount > 1
+          ? Math.floor((Number(match[2]) - 1) * (model.coilGroups.length - 1) / (stepCount - 1)) + 1
+          : 0;
       const wave = $('w3') && $('w3').getAttribute('aria-pressed') === 'true';
       const colors = wave ? [palette.copper, 0xc45c76] : [palette.copper, palette.copperLight, 0x87a24e, palette.armature];
       if (model.coreBody) {
@@ -501,11 +631,14 @@ function updateScene(model, dt) {
         model.coreBody.material.opacity = seeThrough ? 0.2 : 1;
         model.coreBody.material.depthWrite = !seeThrough;
       }
-      model.windingBars.forEach((bar, index) => {
+      model.coilGroups.forEach((coil, index) => {
         const selected = index === active;
-        bar.visible = completed || index < count || selected;
-        bar.material.color.setHex(selected ? 0xff9a32 : colors[index % colors.length]);
-        bar.material.emissive.setHex(selected ? 0x6a2c00 : 0x000000);
+        coil.visible = completed || index < count || selected;
+        coil.traverse(part => {
+          if (!part.isMesh) return;
+          part.material.color.setHex(selected ? 0xff9a32 : colors[index % colors.length]);
+          part.material.emissive.setHex(selected ? 0x6a2c00 : 0x000000);
+        });
       });
     }
     if (mode === 'exploded') {
