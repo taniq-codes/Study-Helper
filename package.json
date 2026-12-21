@@ -1,0 +1,7 @@
+{
+  "name": "dc-generator-study-helpers",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

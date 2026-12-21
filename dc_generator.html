@@ -21,21 +21,31 @@ p{color:var(--muted);font-size:13px}
 select{font:inherit;padding:6px;max-width:100%}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid #f0a51b;outline-offset:3px}
 .hint{padding:10px 16px;background:#f1f7fa}
+.prediction{padding:10px 16px;background:#fff8e9;border-top:1px solid #ead8af}
+.prediction select{min-width:170px}
+.prediction-feedback{margin:4px 0}
+.investigation{padding:8px 16px;border-top:1px solid #d9e0e6}
 @media(max-width:600px){main{padding:8px}.row{gap:8px}.row>label{max-width:100%}input{width:min(220px,55vw)}}
 </style></head><body><main>
 <nav class="site-nav" aria-label="Study tools"><a href="./">← Study tools</a><a href="./DC%20Generator%20Anatomy.html">Open anatomy guide</a></nav>
 <div class="card">
 <div class="row"><b>Fig 1</b><b>4-pole DC shunt generator, quarter cutaway</b></div>
 <svg id="s" role="img" aria-label="Animated isometric test bench with a motor-driven four-pole DC generator" aria-describedby="diagram-description name"><title>DC generator test bench</title><desc id="diagram-description">A cutaway model of a motor-driven shunt generator. Use the part selector below for a keyboard-accessible description of model components.</desc></svg>
-<div class="row"><label>Speed <input id="n" type="range" min="0" max="1800" step="10" value="1500"></label>
+<div class="prediction">
+<b>Predict before experimenting:</b> If speed increases while flux and winding stay fixed, what happens to generated EMF?
+<div class="row"><label for="bench-prediction">Your prediction</label><select id="bench-prediction"><option value="">Choose an answer...</option><option value="proportional">It increases in proportion to speed</option><option value="same">It stays the same</option><option value="inverse">It decreases</option></select><button id="bench-predict" type="button">Check prediction and unlock speed</button></div>
+<p class="prediction-feedback" id="bench-feedback" aria-live="polite"></p>
+</div>
+<div class="row"><label>Speed <input id="n" type="range" min="0" max="1800" step="10" value="1500" disabled></label>
 <span><button id="w"></button> <button id="go"></button> <button id="reset-defaults" type="button">Reset defaults</button> <button id="motion-toggle" type="button" aria-pressed="false">Pause all motion</button></span></div>
 <div class="row" id="out" aria-live="polite"></div>
+<details class="investigation"><summary>Guided investigation: compare lap and wave winding</summary><ol><li>Predict which winding produces the higher EMF at the same speed and flux.</li><li>Switch lap/wave without changing speed.</li><li>Compare the parallel paths and generated-voltage equation; explain why the result changes.</li></ol></details>
 <div class="row"><label for="part-picker">Inspect a part</label><select id="part-picker"><option value="">Choose a part...</option></select></div>
 <div class="row" id="name" role="status" aria-live="polite">Hover, tap, or choose a part to see its name and job.</div>
 </div>
 <p class="hint"><b>Live in this stage:</b> speed, lap/wave selector, rotation, part inspection, and reset. <b>Planned for later stages:</b> the rotating-coil oscilloscope (Stage 2), and field rheostat, load switches/resistors, and plotter (Stage 4). They are shown for context but do not change the simulation yet.</p>
 <p><b>Simplifications in Stage 1:</b> rotation is slowed 125×. Flux is held at the rated 24 mWb. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Coil end connections are not drawn: the lap/wave switch changes only the number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
-</main><script>
+</main><script src="./generator-model.js"></script><script>
 const R=Math.PI/180,sA=Math.sin(58*R),cA=Math.cos(58*R),sE=.5,cE=Math.cos(30*R),V=[cA*cE,sA*cE,sE],Z=96;
 const pr=([x,y,z])=>[x*sA-y*cA,(x*cA+y*sA)*sE-z*cE];
 const IRON=[211,22,56],DARK=[215,24,31],STEEL=[204,24,72],CU=[25,76,48],BRASS=[45,83,48],MICA=[54,45,88],CARB=[220,12,23],CUT=[5,78,52],WOOD=[28,43,43],PAPER=[48,38,94],BLUE=[202,72,43],FIELD=[157,62,38],INTERPOLE=[278,56,48],NORTH=[5,72,48],SOUTH=[215,72,45];
@@ -167,13 +177,17 @@ function draw(){out=[];moving(th);
   p.classList.toggle('part-hovered',on);
   p.setAttribute('fill',on?'#ffe27a':`hsl(${f.h} ${f.s}% ${f.l}%)`);
   p.setAttribute('stroke',on?'#17212b':`hsl(${f.h} ${f.s}% ${f.l-f.e}%)`);p.setAttribute('stroke-width',on?1.5:.55)})}
-function read(){const phi=.024,E=phi*420*N*4/(60*A),w=2*Math.PI*N/60,K=4*420/(2*Math.PI*A);
+function read(){const phi=.024,E=DCGeneratorModel.calculateGeneratedEmf({fluxWb:phi,poles:4,conductors:420,speedRpm:N,parallelPaths:A}),w=2*Math.PI*N/60,K=4*420/(2*Math.PI*A);
  needles[0](N);needles[1](E);needles[2](0);
- $('out').innerHTML=`<span>N = ${N} rpm · Φ = 24 mWb · Z = 420 · P = 4 · A = ${A} (${A==4?'lap':'wave'})</span>
- <b>E<sub>g</sub> = ΦZNP/60A = ${E.toFixed(1)} V</b><span>K<sub>a</sub> = PZ/2πA = ${K.toFixed(2)} · ω = ${w.toFixed(1)} rad/s · <b>E<sub>a</sub> = K<sub>a</sub>Φω = ${(K*phi*w).toFixed(1)} V</b> · coil frequency PN/120 = ${(N/30).toFixed(1)} Hz</span>`;
+ $('out').innerHTML=`<span>Model inputs: N = ${N} rpm · Φ = 24 mWb · Z = 420 · P = 4 · A = ${A} (${A==4?'lap':'wave'})</span>
+ <b>E<sub>g</sub> = PΦZN/(60A) = 4×0.024×420×${N}/(60×${A}) = ${E.toFixed(1)} V</b><span>K<sub>a</sub> = PZ/2πA = ${K.toFixed(2)} · ω = ${w.toFixed(1)} rad/s · <b>E<sub>a</sub> = K<sub>a</sub>Φω = ${(K*phi*w).toFixed(1)} V</b> · coil frequency PN/120 = ${(N/30).toFixed(1)} Hz</span>`;
  $('w').textContent=A==4?'Switch to wave':'Switch to lap';$('go').textContent=run&&!window.studyMotionPaused?'Pause':'Rotate'}
 const swap=()=>{A=6-A;read();draw()};
 $('n').oninput=e=>{N=+e.target.value;read()};$('w').onclick=swap;$('go').onclick=()=>{run=!run;read()};
+const speedPrediction=$('bench-prediction'),unlockSpeed=$('bench-predict'),speedFeedback=$('bench-feedback');
+unlockSpeed.onclick=()=>{if(!speedPrediction.value){speedFeedback.textContent='Choose a prediction before changing speed.';return}
+ speedFeedback.textContent=speedPrediction.value==='proportional'?'Correct. E = PΦZN/(60A), so with flux and winding fixed, generated EMF changes in direct proportion to speed. Now vary speed and compare the equation and meter.':'Not quite. E = PΦZN/(60A), so speed is a direct factor: increasing speed increases generated EMF proportionally when flux and winding stay fixed.';
+ $('n').disabled=false;unlockSpeed.disabled=true;speedPrediction.disabled=true};
 function point(e){const id=e.target.dataset&&e.target.dataset.p;if(!id||id==hover)return;hover=id;
  $('name').textContent=`${INFO[id][0]}. ${INFO[id][1]}`;picker.value=id;draw()}
 svg.addEventListener('pointermove',point);svg.addEventListener('pointerdown',e=>{point(e);if(e.target.dataset.p=='lapwave')swap()});
@@ -185,4 +199,4 @@ $('motion-toggle').onclick=e=>{window.studyMotionPaused=!window.studyMotionPause
 let last=0,seen=true;new IntersectionObserver(v=>seen=v[0].isIntersecting).observe(svg);
 function tick(t){const dt=t-last;if(dt>40){last=t;if(run&&!window.studyMotionPaused&&seen&&N){th=(th+N/1500*72*Math.min(dt,100)/1000)%360;draw()}}requestAnimationFrame(tick)}
 read();draw();requestAnimationFrame(tick);
-</script></body></html>
+</script><script type="module" src="./three-scenes.js"></script></body></html>
