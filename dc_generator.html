@@ -44,7 +44,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,sv
 <div class="row" id="name" role="status" aria-live="polite">Hover, tap, or choose a part to see its name and job.</div>
 </div>
 <p class="hint"><b>Live in this stage:</b> speed, lap/wave selector, rotation, part inspection, and reset. <b>Planned for later stages:</b> the rotating-coil oscilloscope (Stage 2), and field rheostat, load switches/resistors, and plotter (Stage 4). They are shown for context but do not change the simulation yet.</p>
-<p><b>Simplifications in Stage 1:</b> rotation is slowed about 58×. Flux is held at the rated 24 mWb. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Coil end connections are not drawn: the lap/wave switch changes only the number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
+<p><b>Simplifications in Stage 1:</b> rotation is slowed about 58×. Flux is held at the rated 24 mWb. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Commutator leads are simplified: the lap/wave switch changes only the calculated number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
 </main><script src="./generator-model.js"></script><script>
 const R=Math.PI/180,sA=Math.sin(58*R),cA=Math.cos(58*R),sE=.5,cE=Math.cos(30*R),V=[cA*cE,sA*cE,sE],Z=96;
 const pr=([x,y,z])=>[x*sA-y*cA,(x*cA+y*sA)*sE-z*cE];

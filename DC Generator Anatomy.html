@@ -43,6 +43,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,sv
 .equation-walkthrough ol{margin:6px 0;padding-left:22px}
 .diagnostic-review{flex-basis:100%}
 .diagnostic-review ul{padding-left:22px;margin:6px 0}
+.winding-step{padding:10px 12px;border-left:4px solid var(--cur);border-radius:4px;background:#fff5e9;font-size:1rem}
+.winding-key{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:4px 14px}
+.winding-key p{margin:3px 0}
+.winding-swatch{display:inline-block;width:.8rem;height:.8rem;margin-right:6px;border-radius:50%;vertical-align:baseline}
+.winding-note{padding:10px 12px;border:1px solid #d6c6a9;border-radius:6px;background:#fbf8f1}
+#winding .dc3d-canvas{height:clamp(320px,50vw,430px)}
 @media(max-width:600px){
  body{padding:8px}
  #module-nav{margin:0 -8px;padding:8px}
@@ -102,10 +108,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,sv
 <section class="card" id="winding"><h2>Wind the armature in 3D</h2>
 <div class="row"><button id="l3">Lap</button><button id="w3">Wave</button><button id="a3">Wind it for me</button><button id="p3">◀ Remove coil</button><button id="n3">Add coil ▶</button><button id="f3">Full winding</button></div>
 <svg id="d" viewBox="-175 -130 350 260" style="max-height:75vh;touch-action:pan-y;cursor:grab" role="img" aria-label="Rotatable armature with coils and commutator"></svg>
-<div class="row"><label for="yaw">Turn</label><input id="yaw" type="range" min="-180" max="180" value="-52"></div>
+<div class="row"><label for="yaw">Turn</label><input id="yaw" type="range" min="-180" max="180" value="0"></div>
 <div class="row"><label for="pit">Tilt</label><input id="pit" type="range" min="-60" max="80" value="26"><label><input id="see" type="checkbox" checked> See-through core</label><button id="v3">Reset view</button></div>
 <small>Hint: choose Lap or Wave, then step through coils or select Full winding. Reset view restores the camera; Reset in the developed diagram restores its default view.</small>
-<p id="how3" aria-live="polite"></p><small>3D view: drag to orbit, use arrow keys to turn, and hold Ctrl while scrolling to zoom. The orange wire is the coil being wound. Thick part in the slot: top layer; thin: bottom layer. Black blocks: brushes (full winding only).</small>
+<p id="how3" class="winding-step" aria-live="polite"></p><div class="winding-key" role="group" aria-label="Winding animation key">
+<p><span class="winding-swatch" style="background:#ff7a18"></span><b>Orange:</b> first side of the active coil</p>
+<p><span class="winding-swatch" style="background:#ffd166"></span><b>Yellow:</b> return side of the active coil</p>
+<p><span class="winding-swatch" style="background:#c97838"></span><b>Copper:</b> previously placed coils</p>
+<p><span class="winding-swatch" style="background:#282d31"></span><b>Black:</b> brushes, shown after winding</p>
+</div>
+<small>3D view: drag to orbit, use arrow keys to turn, and hold Ctrl while scrolling to zoom. Each coil is revealed in four steps: first slot side, first commutator lead, return side, then fan-end turn and second lead.</small>
+<p class="winding-note"><b>For real-machine work:</b> use the step line and developed diagram to learn the sequence, not as a fabrication schedule. The 3D assembly has 21 simplified coil bundles; the developed examples use 16 lap or 17 wave coils, so their numbering does not map one-to-one. Rewinding an actual armature requires its exact slot and coil table, coil/commutator pitches, turns, conductor size, insulation, and rated design, checked by a qualified rewinder.</p>
 <details class="investigation"><summary>Guided investigation: lap versus wave</summary><ol><li>Predict which winding has more parallel paths in a four-pole machine.</li><li>Change only the winding type and inspect the commutator connections.</li><li>Use E = PΦZN/(60A) to explain why the wave winding has higher voltage here.</li></ol></details></section>
 
 <section class="card"><h2>Developed armature winding</h2>
@@ -321,13 +334,20 @@ function label(){$('play').textContent=run?'Pause':'Play'}
 const total=()=>type==='lap'?16:17,halt=()=>{clearInterval(timer);timer=0},go=n=>{halt();shown=n;path=-1;wind()};
 $('lap').onclick=()=>{type='lap';go(99)};$('wave').onclick=()=>{type='wave';go(99)};
 $('next').onclick=()=>go(shown>=total()?1:shown+1);$('prev').onclick=()=>go(Math.max(1,Math.min(shown,total())-1));$('all').onclick=()=>go(99);
-$('auto').onclick=()=>{if(timer){halt();wind();return}shown=1;path=-1;timer=setInterval(()=>{if(window.studyMotionPaused)return;shown++;if(shown>=total())halt();wind()},1200);wind()};
+$('auto').onclick=()=>{if(timer){halt();wind();return}shown=1;path=-1;timer=setInterval(()=>{if(window.studyMotionPaused)return;shown++;if(shown>=total())halt();wind()},2200);wind()};
 $('play').onclick=()=>{run=!run;label()};$('rst').onclick=()=>{halt();shown=99;off=0;path=-1;run=false;label();wind()};
 let prog=1,key='',br3=[],raf=0,drag=null;
 function go3(br){br3=br;const k=type+shown;if(k!==key){key=k;prog=shown<total()&&!matchMedia('(prefers-reduced-motion:reduce)').matches?0:1}
  $('how3').innerHTML=$('how').innerHTML;$('a3').textContent=$('auto').textContent;$('l3').setAttribute('aria-pressed',type==='lap');$('w3').setAttribute('aria-pressed',type==='wave');anim()}
-function anim(){cancelAnimationFrame(raf);draw3();if(prog<1){prog=Math.min(1,prog+.02);raf=requestAnimationFrame(anim)}}
+function anim(){
+ cancelAnimationFrame(raf);
+ if(prog>=1){draw3();return}
+ const start=performance.now(),duration=1400;
+ const frame=now=>{prog=Math.min(1,(now-start)/duration);draw3();if(prog<1)raf=requestAnimationFrame(frame)};
+ raf=requestAnimationFrame(frame);
+}
 function draw3(){
+ $('how3').dataset.progress=String(prog);
  const lap=type==='lap',C=total(),yc=lap?1:9,so=lap?1.7:-2.33,ya=$('yaw').value*Math.PI/180,pi=$('pit').value*Math.PI/180,items=[];
  const pr=(x,r,a)=>{const h=2*Math.PI*a/C+Math.PI/2,y=r*Math.cos(h),z=r*Math.sin(h),X=x*Math.cos(ya)+y*Math.sin(ya),n=x*-Math.sin(ya)*-1-y*Math.cos(ya);return[X,-(z*Math.cos(pi)-n*Math.sin(pi)),n*Math.cos(pi)+z*Math.sin(pi)]};
  const add=(q,t,at,bias=0)=>items.push({z:q.reduce((s,p)=>s+p[2],0)/q.length+bias,t,at}),str=q=>q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
@@ -356,7 +376,7 @@ function draw3(){
 }
 for(const [a,b] of[['l3','lap'],['w3','wave'],['a3','auto'],['p3','prev'],['n3','next'],['f3','all']])$(a).onclick=()=>$(b).click();
 $('yaw').oninput=$('pit').oninput=$('see').onchange=draw3;
-$('v3').onclick=()=>{$('yaw').value=-52;$('pit').value=26;draw3()};
+$('v3').onclick=()=>{$('yaw').value=0;$('pit').value=26;draw3()};
 $('d').onpointerdown=e=>{drag=[e.clientX,+$('yaw').value];$('d').setPointerCapture(e.pointerId)};
 $('d').onpointermove=e=>{if(drag){$('yaw').value=((drag[1]+(e.clientX-drag[0])*.6+540)%360)-180;draw3()}};
 $('d').onpointerup=$('d').onpointercancel=()=>drag=null;

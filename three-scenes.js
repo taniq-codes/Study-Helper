@@ -160,6 +160,7 @@ function createGenerator(root, exploded = false) {
     torusOnX(core, 0.79, 0.018, palette.ironDark, 'core', -0.7 + lamination * 0.093);
   }
   const coilGroups = [];
+  const connectionGroups = [];
   for (let index = 0; index < 21; index += 1) {
     const angle = index * Math.PI * 2 / 21;
     const coil = new THREE.Group();
@@ -169,23 +170,50 @@ function createGenerator(root, exploded = false) {
     const radius = 0.82;
     const span = Math.PI / 2;
     const endRadius = 0.97;
-    const points = [
-      radialPoint(-0.62, radius, angle),
-      radialPoint(0.62, radius, angle),
-      radialPoint(0.84, endRadius, angle),
-      radialPoint(0.84, endRadius, angle + span),
-      radialPoint(0.62, radius, angle + span),
-      radialPoint(-0.62, radius, angle + span),
-      radialPoint(-0.84, endRadius, angle + span),
-      radialPoint(-0.84, endRadius, angle),
-      radialPoint(-0.62, radius, angle)
+    const makeWindingSection = (points, section, phase, thickness) => {
+      const path = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+      const wire = mesh(coil, new THREE.TubeGeometry(path, 24, thickness, 8, false), palette.copper, 'coil');
+      wire.userData.windingSection = section;
+      wire.userData.windingPhase = phase;
+    };
+    const sideA = [
+      radialPoint(-0.62, radius, angle), radialPoint(0, radius, angle),
+      radialPoint(0.62, radius, angle), radialPoint(0.84, endRadius, angle)
     ];
-    const coilPath = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-    mesh(coil, new THREE.TubeGeometry(coilPath, 48, 0.018, 6, false), palette.copper, 'coil');
-    for (const sideAngle of [angle, angle + span]) {
-      const conductor = cylinderOnX(coil, 0.027, 1.25, palette.copperLight, 'coil', 0, 12);
-      conductor.position.set(0, radius * Math.cos(sideAngle), radius * Math.sin(sideAngle));
-    }
+    const sideB = [
+      radialPoint(0.84, endRadius, angle + span), radialPoint(0.62, radius, angle + span),
+      radialPoint(0, radius, angle + span), radialPoint(-0.62, radius, angle + span)
+    ];
+    makeWindingSection(sideA, 'slot-side-a', 1, 0.027);
+    makeWindingSection(sideB, 'slot-side-b', 3, 0.027);
+    makeWindingSection([
+      radialPoint(-0.62, radius, angle + span), radialPoint(-0.84, endRadius, angle + span),
+      radialPoint(-0.84, endRadius, angle), radialPoint(-0.62, radius, angle)
+    ], 'fan-end-turn', 4, 0.022);
+
+    const lapConnections = new THREE.Group();
+    const waveConnections = new THREE.Group();
+    waveConnections.visible = false;
+    coil.add(lapConnections, waveConnections);
+    const makeLead = (parent, startAngle, endAngle, section, phase) => {
+      const points = [
+        radialPoint(0.84, endRadius, startAngle),
+        radialPoint(0.92, 0.84, startAngle),
+        radialPoint(1.02, 0.62, (startAngle + endAngle) / 2),
+        radialPoint(1.08, 0.46, endAngle)
+      ];
+      const path = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+      const lead = mesh(parent, new THREE.TubeGeometry(path, 20, 0.022, 8, false), palette.copperLight, 'coil');
+      lead.userData.windingSection = section;
+      lead.userData.windingPhase = phase;
+    };
+    const lapPitch = 1;
+    const wavePitch = 9;
+    makeLead(lapConnections, angle, angle, 'commutator-lead-a', 2);
+    makeLead(lapConnections, angle + span, (index + lapPitch) * Math.PI * 2 / 21, 'commutator-lead-b', 4);
+    makeLead(waveConnections, angle, angle, 'commutator-lead-a', 2);
+    makeLead(waveConnections, angle + span, (index + wavePitch) * Math.PI * 2 / 21, 'commutator-lead-b', 4);
+    connectionGroups.push({ lap: lapConnections, wave: waveConnections });
     coilGroups.push(coil);
   }
 
@@ -218,7 +246,7 @@ function createGenerator(root, exploded = false) {
   for (let index = 0; index < 21; index += 1) {
     const angle = index * Math.PI * 2 / 21;
     const riser = cylinderOnX(risers, 0.035, 0.3, palette.copperLight, 'riser', 0.96, 12);
-    riser.position.set(0.96, 0.95 * Math.cos(angle), 0.95 * Math.sin(angle));
+    riser.position.set(0.96, 0.46 * Math.cos(angle), 0.46 * Math.sin(angle));
   }
 
   const brushes = makePart('brush', [0.85, 0, 0]);
@@ -246,7 +274,7 @@ function createGenerator(root, exploded = false) {
     blade.rotation.x = angle;
   }
 
-  return { groups, rotor, coilGroups, coreBody };
+  return { groups, rotor, coilGroups, connectionGroups, coreBody };
 }
 
 function addArrow(root, start, end, color, opacity = 0.8) {
@@ -355,7 +383,10 @@ function createScene(svg, mode, height) {
   canvas.className = 'dc3d-canvas';
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', `${svg.getAttribute('aria-label') || 'DC generator model'}. Interactive 3D view: drag to orbit, use arrow keys to rotate, and use plus or minus to zoom.`);
+  const description = mode === 'winding'
+    ? 'Close-up 3D armature winding guide showing the active coil, its two slot sides, end turns, commutator, and brushes.'
+    : svg.getAttribute('aria-label') || 'DC generator model';
+  canvas.setAttribute('aria-label', `${description} Interactive 3D view: drag to orbit, use arrow keys to rotate, and use plus or minus to zoom.`);
   canvas.title = 'Drag to orbit · Arrow keys to rotate · + / − to zoom';
   svg.parentNode.insertBefore(canvas, svg);
 
@@ -403,7 +434,14 @@ function createScene(svg, mode, height) {
     model.rotating = machine.rotor;
     model.groups = machine.groups;
     model.coilGroups = machine.coilGroups;
+    model.connectionGroups = machine.connectionGroups;
     model.coreBody = machine.coreBody;
+    if (mode === 'winding') {
+      for (const name of ['yoke', 'poles', 'field', 'inter', 'shield', 'bearing', 'foot', 'terminal', 'fan']) {
+        if (model.groups[name]) model.groups[name].visible = false;
+      }
+      if (model.groups.brush) model.groups.brush.visible = false;
+    }
     if (mode === 'bench') {
       const base = mesh(root, new THREE.BoxGeometry(8.7, 0.16, 4), 0x697984, 'bench');
       base.position.set(0.15, -2.06, 0);
@@ -451,7 +489,7 @@ function createScene(svg, mode, height) {
   const framing = {
     bench: [6, 5, 10.2],
     exploded: [5.6, 4.8, 10.2],
-    winding: [4.8, 3.8, 8],
+    winding: [0, 3.5, 9.5],
     coil: [3.7, 2.9, 5.7],
     reaction: [5, 4, 8.8],
     commutation: [3.7, 2.9, 5.7]
@@ -481,7 +519,7 @@ function createScene(svg, mode, height) {
     for (const id of ['yaw', 'pit']) {
       $(id).addEventListener('input', () => resetView(Number($('yaw').value), Number($('pit').value)));
     }
-    $('v3').addEventListener('click', () => resetView(-52, 26));
+    $('v3').addEventListener('click', () => resetView(0, 26));
     canvas.addEventListener('pointerup', () => {
       $('yaw').value = Math.round(model.yaw * 180 / Math.PI);
       $('pit').value = Math.round(model.pitch * 180 / Math.PI);
@@ -606,9 +644,10 @@ function updateScene(model, dt) {
       needle.rotation.z = -2.05 + THREE.MathUtils.clamp(values[index], 0, 1) * 4.1;
     });
   } else if (mode === 'winding' || mode === 'exploded') {
-    if (mode === 'winding' && !paused && rotating) rotating.rotation.x += dt * 0.12;
     if (mode === 'winding' && model.coilGroups) {
       const progress = $('how3') && $('how3').textContent || '';
+      const progressElement = $('how3');
+      const windingProgress = progressElement ? Number(progressElement.dataset.progress || 1) : 1;
       const match = progress.match(/Coil\s+(\d+)\s+\((\d+)\s+of\s+(\d+)\)/);
       const completed = progress.startsWith('Full winding shown');
       const stepCount = match ? Number(match[3]) : 0;
@@ -621,22 +660,41 @@ function updateScene(model, dt) {
           ? Math.floor((Number(match[2]) - 1) * (model.coilGroups.length - 1) / (stepCount - 1)) + 1
           : 0;
       const wave = $('w3') && $('w3').getAttribute('aria-pressed') === 'true';
-      const colors = wave ? [palette.copper, 0xc45c76] : [palette.copper, palette.copperLight, 0x87a24e, palette.armature];
-      if (model.coreBody) {
+      if (model.connectionGroups) {
+        model.connectionGroups.forEach(pair => {
+          pair.lap.visible = !wave;
+          pair.wave.visible = wave;
+        });
+      }
+      if (model.groups.brush) model.groups.brush.visible = completed;
+      if (model.groups.core) {
         const seeThrough = Boolean($('see') && $('see').checked);
-        if (model.coreBody.material.transparent !== seeThrough) {
-          model.coreBody.material.transparent = seeThrough;
-          model.coreBody.material.needsUpdate = true;
-        }
-        model.coreBody.material.opacity = seeThrough ? 0.2 : 1;
-        model.coreBody.material.depthWrite = !seeThrough;
+        model.groups.core.traverse(part => {
+          if (!part.isMesh || part.userData.part !== 'core') return;
+          if (part.material.transparent !== seeThrough) {
+            part.material.transparent = seeThrough;
+            part.material.needsUpdate = true;
+          }
+          part.material.opacity = seeThrough ? 0.12 : 1;
+          part.material.depthWrite = !seeThrough;
+        });
       }
       model.coilGroups.forEach((coil, index) => {
         const selected = index === active;
         coil.visible = completed || index < count || selected;
         coil.traverse(part => {
           if (!part.isMesh) return;
-          part.material.color.setHex(selected ? 0xff9a32 : colors[index % colors.length]);
+          const phase = part.userData.windingPhase || 1;
+          part.visible = !selected || phase <= Math.max(1, Math.ceil(windingProgress * 4));
+          if (!part.visible) return;
+          const activeColor = {
+            'slot-side-a': 0xff7a18,
+            'commutator-lead-a': 0xffb34d,
+            'slot-side-b': 0xffd166,
+            'fan-end-turn': 0xff9a32,
+            'commutator-lead-b': 0xff9a32
+          }[part.userData.windingSection] || 0xff9a32;
+          part.material.color.setHex(selected ? activeColor : palette.copper);
           part.material.emissive.setHex(selected ? 0x6a2c00 : 0x000000);
         });
       });
