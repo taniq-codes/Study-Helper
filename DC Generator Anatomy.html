@@ -15,26 +15,91 @@ svg{display:block;width:100%}#m{max-height:70vh}#m g{cursor:pointer}
 input[type=range]{flex:1;min-width:160px}
 .scroll{overflow-x:auto}#w{min-width:600px}
 .f{font-family:ui-monospace,monospace;color:var(--emf)}small,li{color:var(--mute)}
+.home{display:inline-block;margin:2px 0 6px;color:var(--flux)}
+#course-guide{scroll-margin-top:70px}
+.sequence{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 20px;padding-left:22px}
+#module-nav{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:thin}
+#module-nav button{flex:0 0 auto}
+#module-nav button[aria-current=step]{outline:2px solid var(--flux);outline-offset:1px}
+#module-nav small{display:block;font-size:.72rem;font-weight:400}
+.course-status{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.course-status progress{width:min(220px,100%);height:1rem;accent-color:var(--emf)}
+.glossary{margin-top:12px}
+#glossary-results{padding-left:0;list-style:none}
+#glossary-results li{margin:4px 0}
+#glossary-results button{padding:3px 7px;text-align:left}
+.module-intro{padding:10px 12px;border-left:4px solid var(--flux);background:var(--card)}
+.practice{border:2px solid var(--line)}
+.practice fieldset{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.practice legend{font-weight:700}
+.practice label{display:block;margin:6px 0;font-weight:400}
+.quiz-feedback{padding:8px;border-radius:6px;background:var(--bg)}
+.quiz-feedback a{margin-left:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,svg[tabindex]:focus-visible{outline:3px solid var(--flux);outline-offset:2px}
+@media(max-width:600px){
+ body{padding:8px}
+ #module-nav{margin:0 -8px;padding:8px}
+ #module-nav button{padding:6px 9px}
+ .card{padding:10px}
+ .sequence{display:block}
+ .sequence li{margin:4px 0}
+}
 </style></head><body>
+<main id="learning-content">
+<a class="home" href="./">← Study tools</a>
 <h1>DC generator: anatomy of the machine</h1>
 <small>Reference: 4 poles · 1500 rpm · Φ = 0.02 Wb · Z = 440 (illustrative)</small>
-<nav class="row"><button id="t1" aria-pressed="true">1 Construction &amp; windings</button><button id="t2" aria-pressed="false">2 EMF &amp; build-up</button><button id="t3" aria-pressed="false">3 Armature reaction</button><button id="t4" aria-pressed="false">4 Characteristics</button><button id="t5" aria-pressed="false">5 Performance</button></nav>
+<section class="card" id="course-guide" aria-labelledby="course-title">
+<h2 id="course-title">Start here</h2>
+<p>Follow the modules in order: build a mental model first, then apply it to machine behavior and performance. Each module ends with two optional practice questions. You can mark a module complete when you feel ready; there are no streaks or penalties.</p>
+<ol class="sequence">
+<li><b>Foundations:</b> construction and windings</li>
+<li><b>Foundations:</b> EMF and voltage build-up</li>
+<li><b>Intermediate:</b> armature reaction and commutation</li>
+<li><b>Intermediate:</b> generator types and characteristics</li>
+<li><b>Advanced:</b> performance, testing, and parallel operation</li>
+</ol>
+<div class="course-status">
+<strong id="course-current">Module 1 of 5</strong>
+<progress id="course-progress" max="5" value="0" aria-label="Modules completed"></progress>
+<span id="course-progress-text">0 of 5 modules complete</span>
+<button id="module-complete" type="button">Mark module complete</button>
+<button id="module-next" type="button">Next module</button>
+<button id="start-course" type="button">Start at Module 1</button>
+<button id="motion-toggle" type="button" aria-pressed="false">Pause all motion</button>
+</div>
+<small id="save-note">Your module, completion, and reading position are saved in this browser. System reduced-motion preferences are respected.</small>
+<details class="glossary">
+<summary>Search the glossary</summary>
+<label for="glossary-search">Term or definition</label>
+<input id="glossary-search" type="search" autocomplete="off" placeholder="e.g. commutation">
+<ul id="glossary-results" aria-live="polite"></ul>
+</details>
+</section>
+<nav class="row" id="module-nav" aria-label="Course modules" role="tablist">
+<button id="t1" type="button" role="tab" aria-controls="m1" aria-pressed="true">1 · Construction<small>Foundations</small></button>
+<button id="t2" type="button" role="tab" aria-controls="m2" aria-pressed="false">2 · EMF &amp; build-up<small>Foundations</small></button>
+<button id="t3" type="button" role="tab" aria-controls="m3" aria-pressed="false">3 · Reaction<small>Intermediate</small></button>
+<button id="t4" type="button" role="tab" aria-controls="m4" aria-pressed="false">4 · Characteristics<small>Intermediate</small></button>
+<button id="t5" type="button" role="tab" aria-controls="m5" aria-pressed="false">5 · Performance<small>Advanced</small></button>
+</nav>
 
-<div id="m1"><section class="card"><h2>Exploded view</h2>
-<div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="100"><button id="exr">Reset</button></div>
-<svg id="m" role="img" aria-label="Isometric cutaway of a four pole DC generator"></svg>
+<div id="m1" role="tabpanel" aria-labelledby="t1"><p class="module-intro"><b>Module 1 · Foundations.</b> Identify the main parts, then trace how lap and wave windings connect the armature to the commutator.</p><section class="card" id="exploded-view"><h2>Exploded view</h2>
+<div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="100"><button id="exr">Reset explode view</button></div>
+<svg id="m" role="img" aria-label="Isometric cutaway of a four pole DC generator. Select a numbered part, or use the part buttons below, to read its function."></svg>
 <div class="row" id="parts"></div>
 <div id="info" aria-live="polite"></div></section>
 
-<section class="card"><h2>Wind the armature in 3D</h2>
+<section class="card" id="winding"><h2>Wind the armature in 3D</h2>
 <div class="row"><button id="l3">Lap</button><button id="w3">Wave</button><button id="a3">Wind it for me</button><button id="p3">◀ Remove coil</button><button id="n3">Add coil ▶</button><button id="f3">Full winding</button></div>
 <svg id="d" viewBox="-175 -130 350 260" style="max-height:75vh;touch-action:pan-y;cursor:grab" role="img" aria-label="Rotatable armature with coils and commutator"></svg>
 <div class="row"><label for="yaw">Turn</label><input id="yaw" type="range" min="-180" max="180" value="-52"></div>
 <div class="row"><label for="pit">Tilt</label><input id="pit" type="range" min="-60" max="80" value="26"><label><input id="see" type="checkbox" checked> See-through core</label><button id="v3">Reset view</button></div>
+<small>Hint: choose Lap or Wave, then step through coils or select Full winding. Reset view restores the camera; Reset in the developed diagram restores its default view.</small>
 <p id="how3" aria-live="polite"></p><small>Drag sideways to turn. The orange wire is the coil being wound. Thick part in the slot: top layer; thin: bottom layer. Black blocks: brushes (full winding only).</small></section>
 
 <section class="card"><h2>Developed armature winding</h2>
-<div class="row"><button id="lap">Simplex lap</button><button id="wave">Simplex wave</button><button id="play">Pause</button><button id="rst">Reset</button></div>
+<div class="row"><button id="lap">Simplex lap</button><button id="wave">Simplex wave</button><button id="play">Pause</button><button id="rst">Reset winding</button></div>
 <div class="row"><button id="prev">◀ Remove coil</button><button id="next">Add coil ▶</button><button id="auto">Wind it for me</button><button id="all">Full winding</button></div>
 <p id="how" aria-live="polite"></p>
 <div class="row" id="paths"></div>
@@ -52,46 +117,59 @@ input[type=range]{flex:1;min-width:160px}
 <li>The winding diagrams use 16 or 17 single-turn coils, not the reference machine’s 440 conductors. The EMF figures use Z = 440.</li>
 <li>Flux density is taken as sinusoidal. Each brush touches one segment, so coils short-circuited during commutation are not shown (Module 3).</li>
 </ul></section>
+<section class="card practice" id="practice-1"><h2>Quick practice</h2><p>Try these two questions, then use the review link to revisit the model if needed.</p><div id="quiz-1"></div><div class="row"><button type="button" data-check-quiz="1">Check answers</button><button type="button" data-reset-quiz="1">Try again</button></div></section>
 </div>
-<div id="m2" hidden>
-<section class="card"><h2>Rotating coil in 3D</h2>
-<div class="row"><button id="cp">Pause</button><button id="cb">−15°</button><button id="cf">+15°</button><button id="cr">Reset</button><label>Speed <input id="cs" type="range" min="0.2" max="3" step="0.1" value="0.8"></label></div>
+<div id="m2" role="tabpanel" aria-labelledby="t2" hidden>
+<p class="module-intro"><b>Module 2 · Foundations.</b> Connect rotation and magnetic flux to generated EMF, then explore how residual magnetism starts voltage build-up.</p>
+<section class="card" id="emf"><h2>Rotating coil in 3D</h2>
+<div class="row"><button id="cp">Pause</button><button id="cb">−15°</button><button id="cf">+15°</button><button id="cr">Reset coil</button><label>Speed <input id="cs" type="range" min="0.2" max="3" step="0.1" value="0.8"></label></div>
 <div class="row"><label for="ca">Coil angle</label><input id="ca" type="range" min="0" max="359" value="30"></div>
-<svg id="c3" tabindex="0" viewBox="-175 -130 350 260" style="max-height:70vh;touch-action:pan-y;cursor:grab" aria-label="Coil between N and S poles. Arrow keys rotate the view."></svg>
+<svg id="c3" role="img" tabindex="0" viewBox="-175 -130 350 260" style="max-height:70vh;touch-action:pan-y;cursor:grab" aria-label="Rotating coil between north and south poles. Arrow keys rotate the view."></svg>
 <div class="row">View: <button id="v1">3D</button><button id="v2">Commutator end</button><button id="v3b">Top</button><label><input type="checkbox" id="arr" checked> Fleming arrows</label><label><input type="checkbox" id="slip"> Slip rings instead</label></div>
+<small>Hint: pause the coil, rotate it with the angle slider or arrow keys, and compare the brush waveform with Slip rings on and off. Reset coil returns to the starting angle.</small>
 <small>Drag to turn. <b style="color:var(--flux)">B: first finger</b> · <b style="color:#a855f7">M: thumb (motion)</b> · <b style="color:var(--cur)">I: middle finger (current)</b></small>
-<svg id="wf" viewBox="0 0 400 190" aria-label="Coil EMF and brush voltage waveforms"></svg>
+<svg id="wf" viewBox="0 0 400 190" role="img" aria-label="Coil EMF and brush voltage waveforms"></svg>
 <p class="f" id="cf2"></p><p id="ct"></p></section>
-<section class="card"><h2>Shunt generator voltage build-up</h2>
-<div class="row"><button id="bp">Build up</button><button id="bs">One step</button><button id="br">Reset</button></div>
+<section class="card" id="voltage-build-up"><h2>Shunt generator voltage build-up</h2>
+<div class="row"><button id="bp">Build up</button><button id="bs">One step</button><button id="br">Reset build-up</button></div>
 <div class="row"><label for="rf">Field resistance <b id="rfv"></b></label><input id="rf" type="range" min="150" max="600" step="10" value="240"></div>
 <div class="row"><label for="rn">Speed <b id="rnv"></b></label><input id="rn" type="range" min="500" max="2000" step="10" value="1500"></div>
 <div class="row"><label><input type="checkbox" id="lost"> Residual flux lost</label><label><input type="checkbox" id="rv"> Field connection reversed</label></div>
-<svg id="oc" viewBox="0 0 420 305" aria-label="Open circuit curve, field resistance line and build-up staircase"></svg>
+<small>Hint: change field resistance or speed, then use One step to trace how the voltage approaches its operating point. Reset build-up restarts the staircase.</small>
+<svg id="oc" viewBox="0 0 420 305" role="img" aria-label="Open-circuit characteristic, field-resistance lines, and voltage build-up staircase"></svg>
 <p class="f" id="bf" aria-live="polite"></p><p id="bt"></p></section>
-<section class="card"><h2>Simplifications</h2><ul><li>One single-turn coil, two poles, uniform flux, so EMF is a pure sine. A real machine adds many coils and ripple nearly vanishes.</li><li>Brushes are thin and switch instantly. Waveform heights are per unit.</li><li>The curve is straight lines between the given points, scaled in proportion to speed. Above 1.2 A it is extrapolated. Armature drop and field inductance timing are ignored.</li></ul></section></div>
-<div id="m3" hidden>
-<section class="card"><h2>Armature reaction in 3D</h2>
-<div class="row"><button id="ap">Rotate</button><button id="ar">Reset</button><label>Load <input id="ld" type="range" min="0" max="100" value="70"> <b id="ldv"></b></label></div>
+<section class="card"><h2>Simplifications</h2><ul><li>One single-turn coil, two poles, uniform flux, so EMF is a pure sine. A real machine adds many coils and ripple nearly vanishes.</li><li>Brushes are thin and switch instantly. Waveform heights are per unit.</li><li>The curve is straight lines between the given points, scaled in proportion to speed. Above 1.2 A it is extrapolated. Armature drop and field inductance timing are ignored.</li></ul></section>
+<section class="card practice" id="practice-2"><h2>Quick practice</h2><p>Try these two questions, then revisit the coil or build-up model.</p><div id="quiz-2"></div><div class="row"><button type="button" data-check-quiz="2">Check answers</button><button type="button" data-reset-quiz="2">Try again</button></div></section></div>
+<div id="m3" role="tabpanel" aria-labelledby="t3" hidden>
+<p class="module-intro"><b>Module 3 · Intermediate.</b> See how armature current distorts the main field, shifts the neutral plane, and affects commutation.</p>
+<section class="card" id="armature-reaction"><h2>Armature reaction in 3D</h2>
+<div class="row"><button id="ap">Rotate</button><button id="ar">Reset reaction</button><label>Load <input id="ld" type="range" min="0" max="100" value="70"> <b id="ldv"></b></label></div>
 <div class="row"><label><input type="checkbox" id="sh"> Shift brushes to MNA</label><label><input type="checkbox" id="ip"> Interpoles</label><label><input type="checkbox" id="cw"> Compensating winding</label></div>
-<svg id="a3d" tabindex="0" viewBox="-150 -130 300 260" style="max-height:72vh;touch-action:pan-y;cursor:grab" aria-label="Armature between two poles. Drag or use arrow keys to turn."></svg>
+<svg id="a3d" role="img" tabindex="0" viewBox="-150 -130 300 260" style="max-height:72vh;touch-action:pan-y;cursor:grab" aria-label="Armature reaction model showing main, armature, and resultant flux, pole faces, and magnetic neutral axes. Drag or use arrow keys to turn."></svg>
 <div class="row">View: <button id="af">Front</button><button id="a3q">3D</button></div>
+<small>Hint: increase load to strengthen armature reaction, then toggle interpoles or compensating windings to compare remedies. Reset reaction restores the default model.</small>
 <small><b style="color:var(--flux)">Main flux</b> · <b style="color:#a855f7">Armature flux</b> · <b style="color:var(--emf)">Resultant</b> · <b style="color:#d33">MNA</b> (GNA grey) · ⊙ current out, ⊗ in. Rotation is anticlockwise.</small>
-<svg id="bg" viewBox="0 0 400 170" aria-label="Air gap flux density graph"></svg><p class="f" id="af2"></p><p id="at"></p></section>
-<section class="card"><h2>Commutation of one coil</h2>
-<div class="row"><select id="md" aria-label="Commutation type" style="font:inherit;padding:7px"><option value="l">Linear (ideal)</option><option value="d">Delayed (under)</option><option value="a">Accelerated (over)</option></select><button id="kp">Play</button><button id="kb">Step −</button><button id="kf">Step +</button><button id="kr">Reset</button></div>
+<svg id="bg" viewBox="0 0 400 170" role="img" aria-label="Air-gap flux-density graph comparing main, armature, and resultant flux"></svg><p class="f" id="af2"></p><p id="at"></p></section>
+<section class="card" id="commutation"><h2>Commutation of one coil</h2>
+<div class="row"><select id="md" aria-label="Commutation type" style="font:inherit;padding:7px"><option value="l">Linear (ideal)</option><option value="d">Delayed (under)</option><option value="a">Accelerated (over)</option></select><button id="kp">Play</button><button id="kb">Step −</button><button id="kf">Step +</button><button id="kr">Reset commutation</button></div>
 <div class="row"><label for="kx">Time in Tᴄ</label><input id="kx" type="range" min="0" max="100" value="0"></div>
-<svg id="k3d" tabindex="0" viewBox="-150 -105 300 190" style="max-height:55vh;touch-action:pan-y;cursor:grab" aria-label="Two commutator segments passing under a brush"></svg>
-<svg id="kg" viewBox="0 0 400 150" aria-label="Coil current against time"></svg><p class="f" id="kf2" aria-live="polite"></p><p id="kt"></p></section>
-<section class="card"><h2>Simplifications</h2><ul><li>A two-pole slice is shown instead of four poles. Flux densities are per unit with an idealised shape and mild saturation, so shift angles are only indicative.</li><li>Commutation assumes brush width equals one segment and ignores mica gaps. Delayed and accelerated curves are illustrative.</li></ul></section></div>
-<div id="m4" hidden>
-<section class="card"><h2>Types of DC generator</h2><div class="row"><select id="ty" aria-label="Generator type" style="font:inherit;padding:7px"><option value="sep">Separately excited</option><option value="ser">Series</option><option value="shu">Shunt</option><option value="cum">Cumulative compound</option><option value="dif">Differential compound</option></select><select id="ls" aria-label="Shunt connection" style="font:inherit;padding:7px"><option value="l">Long shunt</option><option value="s">Short shunt</option></select><button id="qp">Pause</button><button id="qr">Reset</button></div><svg id="ci" viewBox="0 0 400 240"></svg><p class="f" id="cq"></p></section>
-<section class="card"><h2>Characteristics</h2><div class="row"><select id="kd" aria-label="Characteristic" style="font:inherit;padding:7px"><option value="e">External (V against IL)</option><option value="i">Internal (E against Ia)</option><option value="o">Open circuit (E0 against If)</option></select><label>Load <input id="il" type="range" min="0" max="60" value="50"></label></div><div class="row" id="lg"></div><svg id="ch" viewBox="0 0 420 300"></svg><p class="f" id="ct4"></p></section></div>
-<div id="m5" hidden>
-<section class="card"><h2>Power flow (shunt generator)</h2><div class="row"><label>Load current <input id="pl" type="range" min="5" max="80" value="50"></label><button id="pz">Reset</button></div><svg id="pf" viewBox="0 0 420 250"></svg><p class="f" id="pt"></p><div class="row">Regulation: V<sub>nl</sub> <input id="vn" type="number" value="230" style="width:80px"> V<sub>fl</sub> <input id="vf" type="number" value="220" style="width:80px"> <b class="f" id="vr"></b></div><small>Regulation = (V<sub>nl</sub> − V<sub>fl</sub>)/V<sub>fl</sub> × 100%</small></section>
-<section class="card"><h2>Testing</h2><div class="row" id="tb"></div><svg id="ts" viewBox="0 0 400 210"></svg><p id="tt"></p></section>
-<section class="card"><h2>Parallel operation</h2><div class="row"><label>Load <input id="pi" type="range" min="0" max="150" value="90"></label><label>E1 <input id="e1" type="range" min="220" max="240" value="230"></label><label>E2 <input id="e2" type="range" min="220" max="240" value="230"></label><button id="pr">Reset</button></div><svg id="pa" viewBox="0 0 420 220"></svg><p class="f" id="pp"></p><h2>Equalizer bar</h2><svg id="eq" viewBox="0 0 400 180"></svg><p>Compound generators in parallel are unstable: if one takes more current, its series field raises its EMF, so it takes still more. The equalizer is a thick, low-resistance bar joining the armature ends of the series fields. It puts both series fields in parallel, so they share current in a fixed ratio whatever each armature does.</p></section>
-<section class="card"><h2>Simplifications (Modules 4 and 5)</h2><ul><li>Characteristic curves are illustrative shapes, not test data. Compounding strength is chosen to show under, flat and over cases.</li><li>Iron and mechanical losses are held constant at 600 W and shunt current at 1 A. Box heights for small losses have a minimum size.</li><li>Test diagrams omit starters, fuses and protection.</li></ul></section></div>
+<svg id="k3d" role="img" tabindex="0" viewBox="-150 -105 300 190" style="max-height:55vh;touch-action:pan-y;cursor:grab" aria-label="Two commutator segments passing under a brush while coil current reverses. Drag or use arrow keys to rotate the view."></svg>
+<svg id="kg" viewBox="0 0 400 150" role="img" aria-label="Coil current and brush current density against commutation time"></svg><p class="f" id="kf2" aria-live="polite"></p><p id="kt"></p></section>
+<section class="card"><h2>Simplifications</h2><ul><li>A two-pole slice is shown instead of four poles. Flux densities are per unit with an idealised shape and mild saturation, so shift angles are only indicative.</li><li>Commutation assumes brush width equals one segment and ignores mica gaps. Delayed and accelerated curves are illustrative.</li></ul></section>
+<section class="card practice" id="practice-3"><h2>Quick practice</h2><p>Try these two questions, then review the field or commutation diagrams.</p><div id="quiz-3"></div><div class="row"><button type="button" data-check-quiz="3">Check answers</button><button type="button" data-reset-quiz="3">Try again</button></div></section></div>
+<div id="m4" role="tabpanel" aria-labelledby="t4" hidden>
+<p class="module-intro"><b>Module 4 · Intermediate.</b> Compare generator connections and interpret the voltage-current curves they produce.</p>
+<section class="card"><h2>Types of DC generator</h2><div class="row"><select id="ty" aria-label="Generator type" style="font:inherit;padding:7px"><option value="sep">Separately excited</option><option value="ser">Series</option><option value="shu">Shunt</option><option value="cum">Cumulative compound</option><option value="dif">Differential compound</option></select><select id="ls" aria-label="Shunt connection" style="font:inherit;padding:7px"><option value="l">Long shunt</option><option value="s">Short shunt</option></select><button id="qp">Pause</button><button id="qr">Reset circuit</button></div><small>Hint: choose a connection type; the diagram and equations update together. Reset circuit returns to separately excited.</small><svg id="ci" viewBox="0 0 400 240" role="img" aria-label="Circuit diagram for the selected DC generator connection"></svg><p class="f" id="cq"></p></section>
+<section class="card" id="generator-characteristics"><h2>Characteristics</h2><div class="row"><select id="kd" aria-label="Characteristic" style="font:inherit;padding:7px"><option value="e">External (V against IL)</option><option value="i">Internal (E against Ia)</option><option value="o">Open circuit (E0 against If)</option></select><label>Load <input id="il" type="range" min="0" max="60" value="50"></label><button id="chart-reset" type="button">Reset curve</button></div><small>Hint: select the curve type, then vary load to compare how voltage responds. Reset curve restores the external characteristic and default load.</small><div class="row" id="lg"></div><svg id="ch" viewBox="0 0 420 300" role="img" aria-label="Illustrative DC generator voltage characteristics"></svg><p class="f" id="ct4"></p></section>
+<section class="card practice" id="practice-4"><h2>Quick practice</h2><p>Try these two questions, then return to the connection or characteristics model.</p><div id="quiz-4"></div><div class="row"><button type="button" data-check-quiz="4">Check answers</button><button type="button" data-reset-quiz="4">Try again</button></div></section></div>
+<div id="m5" role="tabpanel" aria-labelledby="t5" hidden>
+<p class="module-intro"><b>Module 5 · Advanced.</b> Bring the earlier ideas together through power flow, efficiency, test methods, and parallel operation.</p>
+<section class="card" id="power-flow"><h2>Power flow (shunt generator)</h2><div class="row"><label>Load current <input id="pl" type="range" min="5" max="80" value="50"></label><button id="pz">Reset power flow</button></div><small>Hint: change the load current to compare losses with useful output. Reset power flow restores the default load.</small><svg id="pf" viewBox="0 0 420 250" role="img" aria-label="Power-flow diagram for a shunt generator"></svg><p class="f" id="pt"></p><div class="row">Regulation: V<sub>nl</sub> <input id="vn" type="number" value="230" style="width:80px"> V<sub>fl</sub> <input id="vf" type="number" value="220" style="width:80px"> <b class="f" id="vr"></b></div><small>Regulation = (V<sub>nl</sub> − V<sub>fl</sub>)/V<sub>fl</sub> × 100%</small></section>
+<section class="card" id="generator-testing"><h2>Testing</h2><div class="row" id="tb"></div><svg id="ts" viewBox="0 0 400 210" role="img" aria-label="Circuit diagram for the selected generator test"></svg><p id="tt"></p></section>
+<section class="card"><h2>Parallel operation</h2><div class="row"><label>Load <input id="pi" type="range" min="0" max="150" value="90"></label><label>E1 <input id="e1" type="range" min="220" max="240" value="230"></label><label>E2 <input id="e2" type="range" min="220" max="240" value="230"></label><button id="pr">Reset parallel values</button></div><small>Hint: vary the two generated EMFs to see how each machine shares load. Reset parallel values restores the default voltages and load.</small><svg id="pa" viewBox="0 0 420 220" role="img" aria-label="Current sharing between two DC generators operating in parallel"></svg><p class="f" id="pp"></p><h2>Equalizer bar</h2><svg id="eq" viewBox="0 0 400 180" role="img" aria-label="Circuit diagram showing an equalizer bar between compound generator series fields"></svg><p>Compound generators in parallel are unstable: if one takes more current, its series field raises its EMF, so it takes still more. The equalizer is a thick, low-resistance bar joining the armature ends of the series fields. It puts both series fields in parallel, so they share current in a fixed ratio whatever each armature does.</p></section>
+<section class="card"><h2>Simplifications (Modules 4 and 5)</h2><ul><li>Characteristic curves are illustrative shapes, not test data. Compounding strength is chosen to show under, flat and over cases.</li><li>Iron and mechanical losses are held constant at 600 W and shunt current at 1 A. Box heights for small losses have a minimum size.</li><li>Test diagrams omit starters, fuses and protection.</li></ul></section>
+<section class="card practice" id="practice-5"><h2>Quick practice</h2><p>Try these two questions, then revisit the test or parallel-operation diagram.</p><div id="quiz-5"></div><div class="row"><button type="button" data-check-quiz="5">Check answers</button><button type="button" data-reset-quiz="5">Try again</button></div></section></div>
+</main>
 <script>
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
@@ -217,12 +295,12 @@ function wind(){
  step();
 }
 function step(){for(const f of flows)f.n.setAttribute('stroke-dashoffset',f.d*off)}
-function tick(){if(run){off=(off+.4)%28;step()}requestAnimationFrame(tick)}
+function tick(){if(run&&!window.studyMotionPaused){off=(off+.4)%28;step()}requestAnimationFrame(tick)}
 function label(){$('play').textContent=run?'Pause':'Play'}
 const total=()=>type==='lap'?16:17,halt=()=>{clearInterval(timer);timer=0},go=n=>{halt();shown=n;path=-1;wind()};
 $('lap').onclick=()=>{type='lap';go(99)};$('wave').onclick=()=>{type='wave';go(99)};
 $('next').onclick=()=>go(shown>=total()?1:shown+1);$('prev').onclick=()=>go(Math.max(1,Math.min(shown,total())-1));$('all').onclick=()=>go(99);
-$('auto').onclick=()=>{if(timer){halt();wind();return}shown=1;path=-1;timer=setInterval(()=>{shown++;if(shown>=total())halt();wind()},1200);wind()};
+$('auto').onclick=()=>{if(timer){halt();wind();return}shown=1;path=-1;timer=setInterval(()=>{if(window.studyMotionPaused)return;shown++;if(shown>=total())halt();wind()},1200);wind()};
 $('play').onclick=()=>{run=!run;label()};$('rst').onclick=()=>{halt();shown=99;off=0;path=-1;run=false;label();wind()};
 let prog=1,key='',br3=[],raf=0,drag=null;
 function go3(br){br3=br;const k=type+shown;if(k!==key){key=k;prog=shown<total()&&!matchMedia('(prefers-reduced-motion:reduce)').matches?0:1}
@@ -300,7 +378,7 @@ function coil(){
  $('ca').value=Math.round(deg())%360;$('cp').textContent=play?'Pause':'Play';
 }
 function deg(){return((th*180/Math.PI)%360+360)%360}
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(play&&!$('m2').hidden){th+=dt*$('cs').value;coil()}requestAnimationFrame(loop)}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(play&&!window.studyMotionPaused&&!$('m2').hidden){th+=dt*$('cs').value;coil()}requestAnimationFrame(loop)}
 const set=d=>{play=false;th=d*Math.PI/180;coil()},view=(a,b)=>{yaw=a;pit=b;coil()};
 $('cp').onclick=()=>{play=!play;coil()};$('cb').onclick=()=>set(deg()-15);$('cf').onclick=()=>set(deg()+15);$('cr').onclick=()=>{yaw=-50;pit=24;set(30)};$('ca').oninput=()=>set(+$('ca').value);
 $('v1').onclick=()=>view(-50,24);$('v2').onclick=()=>view(-90,0);$('v3b').onclick=()=>view(0,80);$('arr').onchange=$('slip').onchange=coil;
@@ -335,7 +413,7 @@ function graph(){
  $('bt').textContent=lost?'No residual flux: nothing to start with, so E stays at 0. Remedy: flash the field from a DC supply.':rv?'The field current opposes the residual flux and cancels it, so voltage cannot rise. Remedy: swap the field terminals (or reverse rotation back).':R>Rc*1.02?'Field resistance is above critical (speed is below critical): the line meets the curve low down, so voltage stays small.':Math.abs(R-Rc)<=Rc*.02?'Close to critical: the voltage is unstable and sensitive to small changes.':'Each step: E drives If = E/Rf, and that If raises E on the curve, until both agree.';
  $('bp').textContent=run?'Pause':'Build up';
 }
-const stop=()=>{clearInterval(run);run=0},adv=()=>{n=Math.min(pts.length,n?n+1:2);if(n>=pts.length)stop();graph()};
+const stop=()=>{clearInterval(run);run=0},adv=()=>{if(window.studyMotionPaused)return;n=Math.min(pts.length,n?n+1:2);if(n>=pts.length)stop();graph()};
 $('bp').onclick=()=>{if(run)stop();else{if(n>=pts.length)n=0;run=setInterval(adv,350)}graph()};
 $('bs').onclick=()=>{stop();adv()};$('br').onclick=()=>{stop();n=0;graph()};
 for(const id of['rf','rn','lost','rv'])$(id).oninput=()=>{stop();n=0;graph()};
@@ -414,7 +492,7 @@ function com(){
  $('kf2').textContent=`i = ${i.toFixed(2)} I | Eᵣ = L·2I/Tᴄ (average) | density: a ${Ja.toFixed(1)}, b ${Jb.toFixed(1)}${spark?' | SPARKING':''}`;
  $('kt').textContent={l:'Current changes uniformly and brush current density is even, so there is no sparking.',d:'Reactance voltage holds the current back. It must then change in a rush, crowding current into the trailing brush edge, which sparks. Remedy: interpoles.',a:'A reversing voltage that is too strong changes the current early, crowding it at the leading brush edge. A slight acceleration is acceptable.'}[m];
  $('kx').value=x*100;$('kp').textContent=kp?'Pause':'Play'}
-let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!$('m3').hidden){if(spin){rot=(rot+dt*30)%360;arm()}if(kp){x+=dt*.25;if(x>=1){x=1;kp=0}com()}}requestAnimationFrame(loop)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!window.studyMotionPaused&&!$('m3').hidden){if(spin){rot=(rot+dt*30)%360;arm()}if(kp){x+=dt*.25;if(x>=1){x=1;kp=0}com()}}requestAnimationFrame(loop)}
 for(const n of['ld','sh','ip','cw'])$(n).oninput=arm;
 $('ap').onclick=()=>{spin=!spin;arm()};$('ar').onclick=()=>{spin=0;rot=0;$('ld').value=70;for(const n of['sh','ip','cw'])$(n).checked=false;A.view(-18,14)};
 $('af').onclick=()=>A.view(0,0);$('a3q').onclick=()=>A.view(-30,22);
@@ -444,7 +522,7 @@ function circ(){const t=$('ty').value,s=clr('ci'),comp=t==='cum'||t==='dif',lng=
  if(t==='sep'){I('M20 70H70V170H20Z');B(s,70,120,'Field',40,40);B(s,20,120,'DC',30,30)}
  O(s,110,120,'G',24);B(s,340,120,'Load',44,50);T(s,125,88,'+');T(s,125,160,'−');T(s,320,40,'Iʟ →','var(--cur)');
  $('cq').textContent={sep:'Ia = Iʟ ; V = Eg − Ia·Ra − Vb',ser:'Ia = Ise = Iʟ ; V = Eg − Ia(Ra+Rse) − Vb',shu:'Ia = Iʟ + Ish ; Ish = V/Rsh ; V = Eg − Ia·Ra − Vb'}[t]||((lng?'Long shunt: Ise = Ia = Iʟ + Ish ; V = Eg − Ia(Ra+Rse) − Vb':'Short shunt: Ise = Iʟ ; Ish = (V + Iʟ·Rse)/Rsh ; V = Eg − Ia·Ra − Iʟ·Rse − Vb')+(t==='dif'?' ; series flux opposes shunt flux':' ; series flux aids shunt flux'))}
-function tick(){if(go&&!$('m4').hidden){off-=.5;for(const f of flow)f.setAttribute('stroke-dashoffset',off)}requestAnimationFrame(tick)}
+function tick(){if(go&&!window.studyMotionPaused&&!$('m4').hidden){off-=.5;for(const f of flow)f.setAttribute('stroke-dashoffset',off)}requestAnimationFrame(tick)}
 $('ty').onchange=$('ls').onchange=circ;$('qp').onclick=()=>{go=!go;$('qp').textContent=go?'Pause':'Play'};$('qr').onclick=()=>{off=0;go=false;$('qp').textContent='Play';$('ty').value='sep';circ()};
 
 const sh=x=>220-6*x-8*x*x-10*x-Math.min(2,x*50);
@@ -461,7 +539,7 @@ function chart(){const s=clr('ch'),k=$('kd').value,I=+$('il').value,X=v=>40+v*36
  const out=[];C.forEach((c,i)=>{if(!on[i])return;const f=c[k==='e'?2:3];let d='';for(let a=0;a<=60;a+=2)d+=(a?'L':'M')+X(a/60)+' '+Y(f(a/50));W(s,d,c[1],2.5);el(s,'circle',{cx:X(I/60),cy:Y(f(I/50)),r:4,fill:c[1]});
   const n=f(0),l=f(1);out.push(`${c[0]}: ${f(I/50).toFixed(0)} V`+(k==='e'&&i!==2?` (reg ${((n-l)/l*100).toFixed(1)}%)`:''))});
  W(s,`M${X(I/60)} 20V270`,'var(--mute)',1,{'stroke-dasharray':'4 3'});$('ct4').textContent=out.join(' · ')}
-$('kd').onchange=$('il').oninput=chart;
+$('kd').onchange=$('il').oninput=chart;$('chart-reset').onclick=()=>{$('kd').value='e';$('il').value=50;chart()};
 
 function box(s,x,w,h,c,label,v){const y=200-h;el(s,'path',{d:`M${x} ${y}h${w}v${h}h${-w}Z`,fill:c});el(s,'path',{d:`M${x} ${y}l12 -10h${w}l-12 10Z`,fill:c,opacity:.65});el(s,'path',{d:`M${x+w} ${y}l12 -10v${h}l-12 10Z`,fill:c,opacity:.45});T(s,x+w/2+4,216,label,null,10);T(s,x+w/2+6,y-15,v.toFixed(0)+' W',null,10)}
 function power(){const s=clr('pf'),IL=+$('pl').value,Ia=IL+1,Eg=220+.2*Ia+2,dev=Eg*Ia,out=220*IL,inp=dev+600,h=v=>Math.max(5,v/inp*160);
@@ -492,5 +570,199 @@ const sel=n=>{for(let i=1;i<=5;i++){$('m'+i).hidden=i!==n;$('t'+i).setAttribute(
 old.forEach((f,i)=>$('t'+(i+1)).onclick=()=>{$('m4').hidden=$('m5').hidden=true;$('t4').setAttribute('aria-pressed',false);$('t5').setAttribute('aria-pressed',false);f()});
 $('t4').onclick=()=>{sel(4);circ();chart()};$('t5').onclick=()=>{sel(5);power();reg();test('Open circuit');par();eq()};
 requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(()=>{
+window.studyMotionPaused=false;
+const moduleNames=['Construction & windings','EMF & voltage build-up','Armature reaction & commutation','Generator types & characteristics','Performance, testing & parallel operation'];
+const moduleButtons=moduleNames.map((_,i)=>document.getElementById('t'+(i+1)));
+const actions=moduleButtons.map(button=>button.onclick);
+const completed=new Set(moduleNames.map((_,i)=>i+1).filter(n=>localStorage.getItem('dc-generator-module-'+n)==='complete'));
+const validModule=n=>Number.isInteger(n)&&n>=1&&n<=moduleNames.length;
+const saved=Number(localStorage.getItem('dc-generator-last-module'));
+let current=validModule(saved)?saved:1;
+const count=document.getElementById('course-progress');
+const countText=document.getElementById('course-progress-text');
+const currentText=document.getElementById('course-current');
+const completeButton=document.getElementById('module-complete');
+const nextButton=document.getElementById('module-next');
+
+function updateCourse(){
+ currentText.textContent=`Module ${current} of ${moduleNames.length} · ${moduleNames[current-1]}`;
+ count.value=completed.size;
+ countText.textContent=completed.size===moduleNames.length?'All five modules complete. Nice work — revisit any topic whenever you like.':completed.size===1?'First milestone: one module complete. Continue whenever you are ready.':`${completed.size} of ${moduleNames.length} modules complete`;
+ completeButton.textContent=completed.has(current)?'Mark module incomplete':'Mark module complete';
+ completeButton.setAttribute('aria-pressed',String(completed.has(current)));
+ nextButton.disabled=current===moduleNames.length;
+ moduleButtons.forEach((button,i)=>{
+  const level=['Foundations','Foundations','Intermediate','Intermediate','Advanced'][i];
+  button.querySelector('small').textContent=completed.has(i+1)?level+' · Complete':level;
+  button.setAttribute('aria-pressed',String(current===i+1));
+  button.setAttribute('aria-selected',String(current===i+1));
+  if(current===i+1)button.setAttribute('aria-current','step');
+  else button.removeAttribute('aria-current');
+ });
+}
+function selectModule(n,scroll=true,save=true){
+ if(!validModule(n))return;
+ current=n;
+ if(actions[n-1])actions[n-1]();
+ for(let i=1;i<=moduleNames.length;i++){
+  document.getElementById('m'+i).hidden=i!==n;
+  moduleButtons[i-1].setAttribute('aria-pressed',String(i===n));
+  moduleButtons[i-1].setAttribute('aria-selected',String(i===n));
+ }
+ if(save)localStorage.setItem('dc-generator-last-module',String(n));
+ updateCourse();
+ if(scroll)document.getElementById('m'+n).scrollIntoView({block:'start'});
+}
+moduleButtons.forEach((button,i)=>button.onclick=()=>selectModule(i+1));
+document.getElementById('start-course').addEventListener('click',()=>selectModule(1));
+nextButton.addEventListener('click',()=>selectModule(Math.min(current+1,moduleNames.length)));
+completeButton.addEventListener('click',()=>{
+ if(completed.has(current)){completed.delete(current);localStorage.removeItem('dc-generator-module-'+current)}
+ else{completed.add(current);localStorage.setItem('dc-generator-module-'+current,'complete')}
+ updateCourse();
+});
+document.getElementById('motion-toggle').addEventListener('click',event=>{
+ window.studyMotionPaused=!window.studyMotionPaused;
+ event.currentTarget.setAttribute('aria-pressed',String(window.studyMotionPaused));
+ event.currentTarget.textContent=window.studyMotionPaused?'Resume all motion':'Pause all motion';
+});
+document.getElementById('module-nav').addEventListener('keydown',event=>{
+ const index=moduleButtons.indexOf(event.target);
+ if(index<0)return;
+ let next=index;
+ if(event.key==='ArrowRight')next=(index+1)%moduleButtons.length;
+ else if(event.key==='ArrowLeft')next=(index+moduleButtons.length-1)%moduleButtons.length;
+ else if(event.key==='Home')next=0;
+ else if(event.key==='End')next=moduleButtons.length-1;
+ else return;
+ event.preventDefault();
+ selectModule(next+1);
+ moduleButtons[next].focus();
+});
+
+const savedScroll=Number(localStorage.getItem('dc-generator-reading-position'));
+selectModule(current,false,false);
+if(Number.isFinite(savedScroll)&&savedScroll>0)setTimeout(()=>window.scrollTo(0,savedScroll),0);
+let scrollTimer;
+window.addEventListener('scroll',()=>{
+ clearTimeout(scrollTimer);
+ scrollTimer=setTimeout(()=>localStorage.setItem('dc-generator-reading-position',String(window.scrollY)),150);
+},{passive:true});
+window.addEventListener('pagehide',()=>localStorage.setItem('dc-generator-reading-position',String(window.scrollY)));
+
+const glossary=[
+ {term:'Armature reaction',definition:'The armature current’s magnetic field distorts and weakens the main field, shifting the neutral plane.',module:3,target:'armature-reaction'},
+ {term:'Commutation',definition:'The reversal of current in an armature coil as it passes under a brush, keeping brush polarity steady.',module:3,target:'commutation'},
+ {term:'EMF',definition:'Electromotive force: the voltage induced in armature conductors as they cut magnetic flux.',module:2,target:'emf'},
+ {term:'Equalizer bar',definition:'A low-resistance connection that helps compound generators share load stably when operated in parallel.',module:5,target:'generator-testing'},
+ {term:'Interpoles',definition:'Small poles between main poles that improve commutation; their series winding strengthens with armature current.',module:3,target:'armature-reaction'},
+ {term:'Lap winding',definition:'A simplex armature winding with one parallel path per pole; useful for high-current, lower-voltage machines.',module:1,target:'winding'},
+ {term:'Magnetic neutral axis (MNA)',definition:'The axis where the armature conductors have approximately zero induced EMF; armature reaction can shift it.',module:3,target:'armature-reaction'},
+ {term:'Open-circuit characteristic (OCC)',definition:'The relation between generated voltage and field current at constant speed with no load.',module:2,target:'voltage-build-up'},
+ {term:'Residual magnetism',definition:'Small remaining pole flux that provides the initial EMF needed for a self-excited shunt generator to build voltage.',module:2,target:'voltage-build-up'},
+ {term:'Voltage regulation',definition:'The change from no-load to full-load terminal voltage, expressed relative to full-load voltage.',module:5,target:'power-flow'},
+ {term:'Wave winding',definition:'A simplex armature winding with two parallel paths, suited to higher-voltage, lower-current machines.',module:1,target:'winding'}
+];
+const glossaryInput=document.getElementById('glossary-search');
+const glossaryResults=document.getElementById('glossary-results');
+function renderGlossary(){
+ const query=glossaryInput.value.trim().toLowerCase();
+ glossaryResults.replaceChildren();
+ if(!query){const item=document.createElement('li');item.textContent='Type a term to search the glossary.';glossaryResults.appendChild(item);return}
+ const matches=glossary.filter(entry=>(entry.term+' '+entry.definition).toLowerCase().includes(query));
+ if(!matches.length){const item=document.createElement('li');item.textContent='No matching terms. Try another word.';glossaryResults.appendChild(item);return}
+ matches.forEach(entry=>{
+  const item=document.createElement('li'),button=document.createElement('button');
+  button.type='button';button.dataset.courseModule=entry.module;button.dataset.courseTarget=entry.target;
+  button.textContent=`${entry.term} · Module ${entry.module}`;
+  item.append(button,document.createTextNode(' — '+entry.definition));glossaryResults.appendChild(item);
+ });
+}
+glossaryInput.addEventListener('input',renderGlossary);
+document.addEventListener('click',event=>{
+ const link=event.target.closest('[data-course-target]');
+ if(!link)return;
+ event.preventDefault();
+ const module=Number(link.dataset.courseModule);
+ const target=document.getElementById(link.dataset.courseTarget);
+ if(!target||!validModule(module))return;
+ selectModule(module,false);
+ requestAnimationFrame(()=>target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches||window.studyMotionPaused?'auto':'smooth',block:'start'}));
+});
+
+const quizzes={
+ 1:[
+  {question:'In a four-pole simplex lap winding, how many parallel paths are there?',options:['Four, one per pole','Two, regardless of pole count','Eight, two per pole'],answer:0,explanation:'For a simplex lap winding, A = P. With four poles, there are four parallel paths.',target:'winding',link:'Review the winding diagram'},
+  {question:'What does the commutator do at the brushes?',options:['Changes DC into a rotating magnetic field','Reverses coil connections so the external output is unidirectional','Raises the armature speed'],answer:1,explanation:'The coil EMF alternates, and the commutator switches its connections so brush polarity stays the same.',target:'winding',link:'Review the commutator and winding'}
+  ],
+ 2:[
+  {question:'Which relation gives the generated EMF of a DC generator?',options:['E = PΦZN / (60A)','E = 60A / (PΦZN)','E = I²R'],answer:0,explanation:'Generated EMF is proportional to pole flux, conductors, speed, and pole count, and inversely proportional to parallel paths.',target:'emf',link:'Review the rotating-coil model'},
+  {question:'What provides the initial voltage for a self-excited shunt generator?',options:['Residual pole magnetism','The load current','The commutator mica'],answer:0,explanation:'Residual flux induces a small initial EMF; field current then strengthens the flux until the operating point is reached.',target:'voltage-build-up',link:'Review voltage build-up'}
+  ],
+ 3:[
+  {question:'What is armature reaction?',options:['The armature’s magnetic field distorting the main field','The shaft slowing under no load','The commutator insulating adjacent segments'],answer:0,explanation:'Armature current creates its own field, which distorts the main flux and shifts the magnetic neutral axis.',target:'armature-reaction',link:'Review the armature-reaction model'},
+  {question:'Why are interpoles connected in series with the armature?',options:['Their effect rises with load current to assist commutation','They keep the shaft at constant speed','They reduce the number of armature paths'],answer:0,explanation:'Series connection makes interpole flux track armature current; the induced reversing EMF helps commutation.',target:'commutation',link:'Review commutation'}
+  ],
+ 4:[
+  {question:'What does an external characteristic plot?',options:['Terminal voltage against load current','Generated EMF against rotor angle','Efficiency against field resistance'],answer:0,explanation:'The external characteristic shows terminal voltage V as load current increases.',target:'generator-characteristics',link:'Review the characteristics'},
+  {question:'An open-circuit characteristic relates which quantities at constant speed?',options:['Generated voltage and field current','Load current and terminal voltage','Armature current and torque'],answer:0,explanation:'The OCC shows generated voltage E₀ against field current Iᶠ with the generator unloaded and speed held constant.',target:'generator-characteristics',link:'Review the characteristics'}
+  ],
+ 5:[
+  {question:'What does the Swinburne test primarily estimate?',options:['Efficiency from a no-load motor test','Commutation quality at full load','The open-circuit characteristic of a generator'],answer:0,explanation:'Swinburne’s method estimates constant losses from a no-load shunt-motor test, then predicts efficiency at different loads.',target:'generator-testing',link:'Review the test methods'},
+  {question:'Why use an equalizer bar with compound generators in parallel?',options:['To stabilize load sharing between their series fields','To increase the number of poles','To reverse the armature EMF'],answer:0,explanation:'It connects the series-field circuits in a way that limits unstable current sharing between compound machines.',target:'generator-testing',link:'Review parallel operation'}
+  ]
+ };
+function buildQuizzes(){
+ for(const [module,items] of Object.entries(quizzes)){
+  const root=document.getElementById('quiz-'+module);
+  items.forEach((item,index)=>{
+   const fieldset=document.createElement('fieldset'),legend=document.createElement('legend'),feedback=document.createElement('p');
+   fieldset.dataset.question=`${module}-${index}`;legend.textContent=`${index+1}. ${item.question}`;fieldset.appendChild(legend);
+   item.options.forEach((option,optionIndex)=>{
+    const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
+    input.type='radio';input.name=`quiz-${module}-${index}`;input.value=String(optionIndex);
+    text.textContent=' '+option;label.append(input,text);fieldset.appendChild(label);
+   });
+   feedback.className='quiz-feedback';feedback.setAttribute('aria-live','polite');fieldset.appendChild(feedback);root.appendChild(fieldset);
+  });
+ }
+}
+buildQuizzes();
+document.addEventListener('click',event=>{
+ const check=event.target.closest('[data-check-quiz]');
+ const reset=event.target.closest('[data-reset-quiz]');
+ if(reset){
+  const module=reset.dataset.resetQuiz;
+  document.querySelectorAll(`#quiz-${module} fieldset`).forEach(fieldset=>{
+   fieldset.querySelectorAll('input').forEach(input=>input.checked=false);
+   fieldset.querySelector('.quiz-feedback').replaceChildren();
+  });
+  const status=document.getElementById(`quiz-status-${module}`);if(status)status.remove();
+  return;
+ }
+ if(!check)return;
+ const module=check.dataset.checkQuiz,items=quizzes[module];let score=0,answered=0;
+ items.forEach((item,index)=>{
+  const fieldset=document.querySelector(`#quiz-${module} [data-question="${module}-${index}"]`);
+  const selected=fieldset.querySelector('input:checked'),feedback=fieldset.querySelector('.quiz-feedback');
+  feedback.replaceChildren();
+  if(!selected){feedback.textContent='Choose an answer to see the explanation.';return}
+  answered++;
+  const correct=Number(selected.value)===item.answer;
+  if(correct)score++;
+  feedback.appendChild(document.createTextNode((correct?'Correct. ':'Not quite. ')+item.explanation+' '));
+  const review=document.createElement('a');
+  review.href='#'+item.target;review.dataset.courseModule=module;review.dataset.courseTarget=item.target;review.textContent=item.link;
+  feedback.appendChild(review);
+ });
+ let status=document.getElementById(`quiz-status-${module}`);
+ if(!status){status=document.createElement('p');status.id=`quiz-status-${module}`;status.setAttribute('aria-live','polite');document.getElementById(`quiz-${module}`).appendChild(status)}
+ status.textContent=answered===items.length?`You got ${score} of ${items.length} correct. Review any explanations, then try again whenever you like.`:`${answered} of ${items.length} answered. Choose an option for each question to see all explanations.`;
+});
+updateCourse();
 })();
 </script></body></html>

@@ -5,6 +5,8 @@
 :root{color-scheme:light;--ink:#17212b;--muted:#465461;--line:#c3ccd4;--accent:#075e8a}
 body{margin:0;background:#e8edf1;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 main{max-width:1150px;margin:auto;padding:14px}
+.site-nav{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 10px}
+.site-nav a{color:var(--accent);font-weight:650}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 16px #17212b16}
 .row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid #d9e0e6}
 svg{display:block;width:100%;height:auto;background:linear-gradient(145deg,#fff 15%,#f0f4f7 100%)}path,line{stroke-linejoin:round;stroke-linecap:round}
@@ -16,16 +18,23 @@ button:focus-visible,input:focus-visible{outline:3px solid #f0a51b;outline-offse
 input{width:min(320px,60vw);vertical-align:middle;accent-color:var(--accent);cursor:pointer}
 label{font-weight:650}#name{min-height:3em;color:#142a3b;font-weight:500;background:#f1f7fa}#out{font-variant-numeric:tabular-nums;color:#132b3a}
 p{color:var(--muted);font-size:13px}
+select{font:inherit;padding:6px;max-width:100%}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid #f0a51b;outline-offset:3px}
+.hint{padding:10px 16px;background:#f1f7fa}
+@media(max-width:600px){main{padding:8px}.row{gap:8px}.row>label{max-width:100%}input{width:min(220px,55vw)}}
 </style></head><body><main>
+<nav class="site-nav" aria-label="Study tools"><a href="./">← Study tools</a><a href="./DC%20Generator%20Anatomy.html">Open anatomy guide</a></nav>
 <div class="card">
 <div class="row"><b>Fig 1</b><b>4-pole DC shunt generator, quarter cutaway</b></div>
-<svg id="s" role="img" aria-label="Isometric test bench with a motor-driven DC generator"></svg>
+<svg id="s" role="img" aria-label="Animated isometric test bench with a motor-driven four-pole DC generator" aria-describedby="diagram-description name"><title>DC generator test bench</title><desc id="diagram-description">A cutaway model of a motor-driven shunt generator. Use the part selector below for a keyboard-accessible description of model components.</desc></svg>
 <div class="row"><label>Speed <input id="n" type="range" min="0" max="1800" step="10" value="1500"></label>
-<span><button id="w"></button> <button id="go"></button></span></div>
+<span><button id="w"></button> <button id="go"></button> <button id="reset-defaults" type="button">Reset defaults</button> <button id="motion-toggle" type="button" aria-pressed="false">Pause all motion</button></span></div>
 <div class="row" id="out" aria-live="polite"></div>
-<div class="row" id="name">Hover or tap a part to see its name and job.</div>
+<div class="row"><label for="part-picker">Inspect a part</label><select id="part-picker"><option value="">Choose a part...</option></select></div>
+<div class="row" id="name" role="status" aria-live="polite">Hover, tap, or choose a part to see its name and job.</div>
 </div>
-<p><b>Simplifications in Stage 1:</b> rotation is slowed 125×. Flux is held at the rated 24 mWb, so the rheostat, load switches, oscilloscope and plotter are not yet live. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Coil end connections are not drawn: the lap/wave switch changes only the number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
+<p class="hint"><b>Live in this stage:</b> speed, lap/wave selector, rotation, part inspection, and reset. <b>Planned for later stages:</b> the rotating-coil oscilloscope (Stage 2), and field rheostat, load switches/resistors, and plotter (Stage 4). They are shown for context but do not change the simulation yet.</p>
+<p><b>Simplifications in Stage 1:</b> rotation is slowed 125×. Flux is held at the rated 24 mWb. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Coil end connections are not drawn: the lap/wave switch changes only the number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
 </main><script>
 const R=Math.PI/180,sA=Math.sin(58*R),cA=Math.cos(58*R),sE=.5,cE=Math.cos(30*R),V=[cA*cE,sA*cE,sE],Z=96;
 const pr=([x,y,z])=>[x*sA-y*cA,(x*cA+y*sA)*sE-z*cE];
@@ -133,6 +142,8 @@ scope:['Oscilloscope','Will compare coil AC with brush DC in Stage 2.'],plot:['P
 mN:['Tachometer','Shows shaft speed, 0 to 1800 rpm.'],mV:['Voltmeter','Shows generated EMF, 0 to 600 V.'],mA:['Ammeter','Shows load current, 0 to 50 A. No load yet.']};
 const svg=document.getElementById('s'),NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
 const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const picker=$('part-picker');
+Object.keys(INFO).forEach(id=>{const option=document.createElement('option');option.value=id;option.textContent=INFO[id][0];picker.appendChild(option)});
 fixed();const still=out;
 const xs=[],ys=[];for(const f of still){const n=f.path.match(/-?[\d.]+/g);for(let i=0;i<n.length;i+=2){xs.push(+n[i]);ys.push(+n[i+1])}}
 const x0=Math.min(...xs)-10,y0=Math.min(...ys)-10;
@@ -146,6 +157,7 @@ const needles=[['mN',-180,'rpm',0,1800],['mV',-108,'V',0,600],['mA',-36,'A',0,50
  return v=>{const t=(150-120*v/hi)*R,[a,b]=at(0,-3),[c,d]=at(23*Math.cos(t),-3+23*Math.sin(t)+3);line.setAttribute('x1',a);line.setAttribute('y1',b);line.setAttribute('x2',c);line.setAttribute('y2',d)}});
 for(let i=1;i<6;i++){const a=pr([40+i*65/6,-121.6,140]),b=pr([40+i*65/6,-121.6,190]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#6a8a78','stroke-width':.4},top_)}
 let N=1500,A=4,th=0,hover='',run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.studyMotionPaused=false;
 function draw(){out=[];moving(th);
  box('lapwave',BRASS,A==4?-106:-86,A==4?-98:-78,126,142,10,24,4);
  const all=still.concat(out).sort((a,b)=>a.L-b.L||a.d-b.d);
@@ -159,13 +171,18 @@ function read(){const phi=.024,E=phi*420*N*4/(60*A),w=2*Math.PI*N/60,K=4*420/(2*
  needles[0](N);needles[1](E);needles[2](0);
  $('out').innerHTML=`<span>N = ${N} rpm · Φ = 24 mWb · Z = 420 · P = 4 · A = ${A} (${A==4?'lap':'wave'})</span>
  <b>E<sub>g</sub> = ΦZNP/60A = ${E.toFixed(1)} V</b><span>K<sub>a</sub> = PZ/2πA = ${K.toFixed(2)} · ω = ${w.toFixed(1)} rad/s · <b>E<sub>a</sub> = K<sub>a</sub>Φω = ${(K*phi*w).toFixed(1)} V</b> · coil frequency PN/120 = ${(N/30).toFixed(1)} Hz</span>`;
- $('w').textContent=A==4?'Switch to wave':'Switch to lap';$('go').textContent=run?'Pause':'Rotate'}
+ $('w').textContent=A==4?'Switch to wave':'Switch to lap';$('go').textContent=run&&!window.studyMotionPaused?'Pause':'Rotate'}
 const swap=()=>{A=6-A;read();draw()};
 $('n').oninput=e=>{N=+e.target.value;read()};$('w').onclick=swap;$('go').onclick=()=>{run=!run;read()};
 function point(e){const id=e.target.dataset&&e.target.dataset.p;if(!id||id==hover)return;hover=id;
- $('name').innerHTML=`<span><b>${INFO[id][0]}.</b> ${INFO[id][1]}</span>`;draw()}
+ $('name').textContent=`${INFO[id][0]}. ${INFO[id][1]}`;picker.value=id;draw()}
 svg.addEventListener('pointermove',point);svg.addEventListener('pointerdown',e=>{point(e);if(e.target.dataset.p=='lapwave')swap()});
+function selectPart(id){if(!INFO[id])return;hover=id;picker.value=id;$('name').textContent=`${INFO[id][0]}. ${INFO[id][1]}`;draw()}
+picker.addEventListener('change',()=>selectPart(picker.value));
+selectPart('yoke');
+$('reset-defaults').onclick=()=>{N=1500;A=4;th=0;run=!matchMedia('(prefers-reduced-motion: reduce)').matches;$('n').value=1500;selectPart('yoke');read()};
+$('motion-toggle').onclick=e=>{window.studyMotionPaused=!window.studyMotionPaused;e.currentTarget.setAttribute('aria-pressed',String(window.studyMotionPaused));e.currentTarget.textContent=window.studyMotionPaused?'Resume all motion':'Pause all motion';read()};
 let last=0,seen=true;new IntersectionObserver(v=>seen=v[0].isIntersecting).observe(svg);
-function tick(t){const dt=t-last;if(dt>40){last=t;if(run&&seen&&N){th=(th+N/1500*72*Math.min(dt,100)/1000)%360;draw()}}requestAnimationFrame(tick)}
+function tick(t){const dt=t-last;if(dt>40){last=t;if(run&&!window.studyMotionPaused&&seen&&N){th=(th+N/1500*72*Math.min(dt,100)/1000)%360;draw()}}requestAnimationFrame(tick)}
 read();draw();requestAnimationFrame(tick);
 </script></body></html>

@@ -3,9 +3,11 @@
 Two self-contained interactive study tools for DC generators:
 
 - `dc_generator.html` — a four-pole DC generator test bench.
-- `DC Generator Anatomy.html` — interactive anatomy, winding, EMF, armature reaction, characteristics, and performance modules.
+- `DC Generator Anatomy.html` — a five-module guided course covering anatomy, windings, EMF, armature reaction, characteristics, and performance. It includes practice questions, a searchable glossary, and browser-local progress.
 
 Open `index.html` in a browser to use the tools locally. The pages use plain HTML, CSS, and JavaScript and need no build step or dependencies.
+
+Course progress and reading position are stored only in the learner's browser; no account or backend is required.
 
 ## Push to GitHub
 
