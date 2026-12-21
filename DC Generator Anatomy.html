@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DC Generator Anatomy</title>
+<meta name="claude:search" content="Interactive study illustration of a DC generator. Explode an isometric cutaway, select parts to learn their material and function, and trace simplex lap and wave armature windings, turn a 3D coil to see EMF and commutation, and step through shunt generator voltage build-up.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f3f1ec;--card:#fff;--ink:#1d2329;--mute:#5d6770;--line:#cfd3d6;--cur:#d9620c;--flux:#2367c9;--emf:#168a52}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mute:#9aa6b0;--line:#38424b;--cur:#ff9443;--flux:#6aa5ff;--emf:#4ed28f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#13171b;--card:#1c2228;--ink:#e8ecef;--mute:#9aa6b0;--line:#38424b;--cur:#ff9443;--flux:#6aa5ff;--emf:#4ed28f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:12px;max-width:1000px;margin:auto}
+h1{font-size:1.35rem;margin:4px 0}h2{font-size:1.05rem;margin:0 0 6px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--card)}button:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+svg{display:block;width:100%}#m{max-height:70vh}#m g{cursor:pointer}
+input[type=range]{flex:1;min-width:160px}
+.scroll{overflow-x:auto}#w{min-width:600px}
+.f{font-family:ui-monospace,monospace;color:var(--emf)}small,li{color:var(--mute)}
+</style></head><body>
+<h1>DC generator: anatomy of the machine</h1>
+<small>Reference: 4 poles · 1500 rpm · Φ = 0.02 Wb · Z = 440 (illustrative)</small>
+<nav class="row"><button id="t1" aria-pressed="true">1 Construction &amp; windings</button><button id="t2" aria-pressed="false">2 EMF &amp; build-up</button><button id="t3" aria-pressed="false">3 Armature reaction</button><button id="t4" aria-pressed="false">4 Characteristics</button><button id="t5" aria-pressed="false">5 Performance</button></nav>
+
+<div id="m1"><section class="card"><h2>Exploded view</h2>
+<div class="row"><label for="ex">Explode</label><input id="ex" type="range" min="0" max="100" value="100"><button id="exr">Reset</button></div>
+<svg id="m" role="img" aria-label="Isometric cutaway of a four pole DC generator"></svg>
+<div class="row" id="parts"></div>
+<div id="info" aria-live="polite"></div></section>
+
+<section class="card"><h2>Wind the armature in 3D</h2>
+<div class="row"><button id="l3">Lap</button><button id="w3">Wave</button><button id="a3">Wind it for me</button><button id="p3">◀ Remove coil</button><button id="n3">Add coil ▶</button><button id="f3">Full winding</button></div>
+<svg id="d" viewBox="-175 -130 350 260" style="max-height:75vh;touch-action:pan-y;cursor:grab" role="img" aria-label="Rotatable armature with coils and commutator"></svg>
+<div class="row"><label for="yaw">Turn</label><input id="yaw" type="range" min="-180" max="180" value="-52"></div>
+<div class="row"><label for="pit">Tilt</label><input id="pit" type="range" min="-60" max="80" value="26"><label><input id="see" type="checkbox" checked> See-through core</label><button id="v3">Reset view</button></div>
+<p id="how3" aria-live="polite"></p><small>Drag sideways to turn. The orange wire is the coil being wound. Thick part in the slot: top layer; thin: bottom layer. Black blocks: brushes (full winding only).</small></section>
+
+<section class="card"><h2>Developed armature winding</h2>
+<div class="row"><button id="lap">Simplex lap</button><button id="wave">Simplex wave</button><button id="play">Pause</button><button id="rst">Reset</button></div>
+<div class="row"><button id="prev">◀ Remove coil</button><button id="next">Add coil ▶</button><button id="auto">Wind it for me</button><button id="all">Full winding</button></div>
+<p id="how" aria-live="polite"></p>
+<div class="row" id="paths"></div>
+<div class="scroll"><svg id="w" viewBox="-10 0 660 345" role="img" aria-label="Developed winding diagram"></svg></div>
+<small>Solid: top coil side. Dashed: bottom coil side. <b style="color:var(--flux)">Blue: pole flux (N into page, S out)</b>. <b style="color:var(--cur)">Orange: current</b>. Conductors move left → right. Swipe sideways on a phone.</small>
+<div id="winfo"></div>
+<h2>How it is wound in a real machine</h2>
+<ol><li>Insulated copper wire or strip is shaped into identical coils on a jig called a former, then taped.</li><li>Each coil has two sides, about one pole pitch apart. One side goes in the <b>top</b> of a slot, the other in the <b>bottom</b> of a slot further round. Every slot so holds two sides (double layer).</li><li>The two leads of each coil are soldered or brazed to the commutator risers. <b>This is the only difference:</b> in a lap coil the leads bend towards each other and reach neighbouring segments. In a wave coil they bend apart and reach segments about two pole pitches away.</li><li>Slot wedges and end bands hold the coils against centrifugal force, and the armature is varnished and baked.</li></ol>
+<h2>Why the current flows that way</h2>
+<ol><li><b>One conductor.</b> It moves right through flux going into the page (N pole). Fleming’s right-hand rule gives an EMF up the page. Under an S pole the flux is reversed, so the EMF is down.</li><li><b>One coil.</b> Its sides sit under opposite poles: up one side, across the back, down the other. The two EMFs add.</li><li><b>All coils.</b> They form one closed loop. The EMFs one way equal the EMFs the other way, so with no load nothing circulates.</li><li><b>Brushes.</b> They touch the points where the EMF direction around the loop flips. At + two streams of current meet and leave; at − they return and split. Like cells in parallel, each stream is one parallel path.</li><li><b>Commutation.</b> As a coil passes a brush it moves to the next pole, its current reverses, and the brush still sees the same polarity. So the output is DC.</li></ol></section>
+
+<section class="card"><h2>Simplifications</h2><ul>
+<li>Sizes and proportions are not to scale; the cut-away removes a sector of the yoke and end shields.</li>
+<li>The 3D model shows 16 bars and 16 commutator segments, not 440 conductors. Slots, terminals, bolts and end connections are omitted or merged.</li>
+<li>The winding diagrams use 16 or 17 single-turn coils, not the reference machine’s 440 conductors. The EMF figures use Z = 440.</li>
+<li>Flux density is taken as sinusoidal. Each brush touches one segment, so coils short-circuited during commutation are not shown (Module 3).</li>
+</ul></section>
+</div>
+<div id="m2" hidden>
+<section class="card"><h2>Rotating coil in 3D</h2>
+<div class="row"><button id="cp">Pause</button><button id="cb">−15°</button><button id="cf">+15°</button><button id="cr">Reset</button><label>Speed <input id="cs" type="range" min="0.2" max="3" step="0.1" value="0.8"></label></div>
+<div class="row"><label for="ca">Coil angle</label><input id="ca" type="range" min="0" max="359" value="30"></div>
+<svg id="c3" tabindex="0" viewBox="-175 -130 350 260" style="max-height:70vh;touch-action:pan-y;cursor:grab" aria-label="Coil between N and S poles. Arrow keys rotate the view."></svg>
+<div class="row">View: <button id="v1">3D</button><button id="v2">Commutator end</button><button id="v3b">Top</button><label><input type="checkbox" id="arr" checked> Fleming arrows</label><label><input type="checkbox" id="slip"> Slip rings instead</label></div>
+<small>Drag to turn. <b style="color:var(--flux)">B: first finger</b> · <b style="color:#a855f7">M: thumb (motion)</b> · <b style="color:var(--cur)">I: middle finger (current)</b></small>
+<svg id="wf" viewBox="0 0 400 190" aria-label="Coil EMF and brush voltage waveforms"></svg>
+<p class="f" id="cf2"></p><p id="ct"></p></section>
+<section class="card"><h2>Shunt generator voltage build-up</h2>
+<div class="row"><button id="bp">Build up</button><button id="bs">One step</button><button id="br">Reset</button></div>
+<div class="row"><label for="rf">Field resistance <b id="rfv"></b></label><input id="rf" type="range" min="150" max="600" step="10" value="240"></div>
+<div class="row"><label for="rn">Speed <b id="rnv"></b></label><input id="rn" type="range" min="500" max="2000" step="10" value="1500"></div>
+<div class="row"><label><input type="checkbox" id="lost"> Residual flux lost</label><label><input type="checkbox" id="rv"> Field connection reversed</label></div>
+<svg id="oc" viewBox="0 0 420 305" aria-label="Open circuit curve, field resistance line and build-up staircase"></svg>
+<p class="f" id="bf" aria-live="polite"></p><p id="bt"></p></section>
+<section class="card"><h2>Simplifications</h2><ul><li>One single-turn coil, two poles, uniform flux, so EMF is a pure sine. A real machine adds many coils and ripple nearly vanishes.</li><li>Brushes are thin and switch instantly. Waveform heights are per unit.</li><li>The curve is straight lines between the given points, scaled in proportion to speed. Above 1.2 A it is extrapolated. Armature drop and field inductance timing are ignored.</li></ul></section></div>
+<div id="m3" hidden>
+<section class="card"><h2>Armature reaction in 3D</h2>
+<div class="row"><button id="ap">Rotate</button><button id="ar">Reset</button><label>Load <input id="ld" type="range" min="0" max="100" value="70"> <b id="ldv"></b></label></div>
+<div class="row"><label><input type="checkbox" id="sh"> Shift brushes to MNA</label><label><input type="checkbox" id="ip"> Interpoles</label><label><input type="checkbox" id="cw"> Compensating winding</label></div>
+<svg id="a3d" tabindex="0" viewBox="-150 -130 300 260" style="max-height:72vh;touch-action:pan-y;cursor:grab" aria-label="Armature between two poles. Drag or use arrow keys to turn."></svg>
+<div class="row">View: <button id="af">Front</button><button id="a3q">3D</button></div>
+<small><b style="color:var(--flux)">Main flux</b> · <b style="color:#a855f7">Armature flux</b> · <b style="color:var(--emf)">Resultant</b> · <b style="color:#d33">MNA</b> (GNA grey) · ⊙ current out, ⊗ in. Rotation is anticlockwise.</small>
+<svg id="bg" viewBox="0 0 400 170" aria-label="Air gap flux density graph"></svg><p class="f" id="af2"></p><p id="at"></p></section>
+<section class="card"><h2>Commutation of one coil</h2>
+<div class="row"><select id="md" aria-label="Commutation type" style="font:inherit;padding:7px"><option value="l">Linear (ideal)</option><option value="d">Delayed (under)</option><option value="a">Accelerated (over)</option></select><button id="kp">Play</button><button id="kb">Step −</button><button id="kf">Step +</button><button id="kr">Reset</button></div>
+<div class="row"><label for="kx">Time in Tᴄ</label><input id="kx" type="range" min="0" max="100" value="0"></div>
+<svg id="k3d" tabindex="0" viewBox="-150 -105 300 190" style="max-height:55vh;touch-action:pan-y;cursor:grab" aria-label="Two commutator segments passing under a brush"></svg>
+<svg id="kg" viewBox="0 0 400 150" aria-label="Coil current against time"></svg><p class="f" id="kf2" aria-live="polite"></p><p id="kt"></p></section>
+<section class="card"><h2>Simplifications</h2><ul><li>A two-pole slice is shown instead of four poles. Flux densities are per unit with an idealised shape and mild saturation, so shift angles are only indicative.</li><li>Commutation assumes brush width equals one segment and ignores mica gaps. Delayed and accelerated curves are illustrative.</li></ul></section></div>
+<div id="m4" hidden>
+<section class="card"><h2>Types of DC generator</h2><div class="row"><select id="ty" aria-label="Generator type" style="font:inherit;padding:7px"><option value="sep">Separately excited</option><option value="ser">Series</option><option value="shu">Shunt</option><option value="cum">Cumulative compound</option><option value="dif">Differential compound</option></select><select id="ls" aria-label="Shunt connection" style="font:inherit;padding:7px"><option value="l">Long shunt</option><option value="s">Short shunt</option></select><button id="qp">Pause</button><button id="qr">Reset</button></div><svg id="ci" viewBox="0 0 400 240"></svg><p class="f" id="cq"></p></section>
+<section class="card"><h2>Characteristics</h2><div class="row"><select id="kd" aria-label="Characteristic" style="font:inherit;padding:7px"><option value="e">External (V against IL)</option><option value="i">Internal (E against Ia)</option><option value="o">Open circuit (E0 against If)</option></select><label>Load <input id="il" type="range" min="0" max="60" value="50"></label></div><div class="row" id="lg"></div><svg id="ch" viewBox="0 0 420 300"></svg><p class="f" id="ct4"></p></section></div>
+<div id="m5" hidden>
+<section class="card"><h2>Power flow (shunt generator)</h2><div class="row"><label>Load current <input id="pl" type="range" min="5" max="80" value="50"></label><button id="pz">Reset</button></div><svg id="pf" viewBox="0 0 420 250"></svg><p class="f" id="pt"></p><div class="row">Regulation: V<sub>nl</sub> <input id="vn" type="number" value="230" style="width:80px"> V<sub>fl</sub> <input id="vf" type="number" value="220" style="width:80px"> <b class="f" id="vr"></b></div><small>Regulation = (V<sub>nl</sub> − V<sub>fl</sub>)/V<sub>fl</sub> × 100%</small></section>
+<section class="card"><h2>Testing</h2><div class="row" id="tb"></div><svg id="ts" viewBox="0 0 400 210"></svg><p id="tt"></p></section>
+<section class="card"><h2>Parallel operation</h2><div class="row"><label>Load <input id="pi" type="range" min="0" max="150" value="90"></label><label>E1 <input id="e1" type="range" min="220" max="240" value="230"></label><label>E2 <input id="e2" type="range" min="220" max="240" value="230"></label><button id="pr">Reset</button></div><svg id="pa" viewBox="0 0 420 220"></svg><p class="f" id="pp"></p><h2>Equalizer bar</h2><svg id="eq" viewBox="0 0 400 180"></svg><p>Compound generators in parallel are unstable: if one takes more current, its series field raises its EMF, so it takes still more. The equalizer is a thick, low-resistance bar joining the armature ends of the series fields. It puts both series fields in parallel, so they share current in a fixed ratio whatever each armature does.</p></section>
+<section class="card"><h2>Simplifications (Modules 4 and 5)</h2><ul><li>Characteristic curves are illustrative shapes, not test data. Compounding strength is chosen to show under, flat and over cases.</li><li>Iron and mechanical losses are held constant at 600 W and shunt current at 1 A. Box heights for small losses have a minimum size.</li><li>Test diagrams omit starters, fuses and protection.</li></ul></section></div>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e}
+
+/* parts: name, colour, [dx,dz] when exploded, material, function, why */
+const P={
+yoke:['Yoke (frame)',[110,130,150],[-280,300],'Cast steel or rolled steel','Supports the poles and closes the magnetic circuit.','Steel carries flux with low reluctance and is mechanically strong. Each part of the yoke carries half the pole flux.'],
+poles:['Pole cores',[140,150,165],[-13,300],'Cast steel or stacked steel','Carry the field coils and main flux.','High permeability keeps the field ampere-turns low.'],
+shoes:['Pole shoes',[170,180,195],[272,300],'Thin steel laminations','Spread flux over the air gap and hold the field coils in place.','A wider face lowers gap reluctance; lamination limits pulsation loss caused by armature slots.'],
+field:['Field winding',[190,105,45],[122,300],'Insulated copper wire','Produces the main flux when DC flows. Coils alternate N and S.','Copper’s low resistance keeps excitation loss small.'],
+inter:['Interpoles',[120,90,160],[-133,300],'Steel core with a series copper coil (core shown)','Sit between main poles and help current reverse without sparking.','In series with the armature, so their effect grows with load.'],
+core:['Armature core',[120,125,130],[-111,0],'Silicon-steel laminations, about 0.4–0.6 mm','Holds the conductors and carries flux across.','Lamination cuts eddy-current loss; silicon cuts hysteresis loss.'],
+wind:['Armature winding',[215,130,50],[33,0],'Insulated copper in slots','EMF is induced here; it carries the armature current.','Copper conducts well; slots protect the conductors and transmit torque.'],
+comm:['Commutator',[205,150,80],[72,0],'Hard-drawn copper segments with mica insulation','Turns the alternating coil EMF into direct voltage at the brushes.','Copper wears well and conducts; mica withstands heat and insulates segments.'],
+brush:['Brushes and holders',[75,75,80],[141,0],'Carbon or electrographite brushes; brass holders with springs','Collect current from the rotating commutator.','Carbon is self-lubricating and its contact resistance helps commutation. Brushes sit opposite the pole centres in space, which connects them to coils in the neutral zone.'],
+shaft:['Shaft',[175,180,185],[-10,-190],'Mild or alloy steel','Transmits the prime mover’s torque to the rotor.','Needs strength and stiffness to keep the small air gap even.'],
+bear:['Bearings',[90,160,175],[0,0],'Hardened chrome steel balls and races','Support the shaft with little friction.','Low friction and accurate centring.'],
+shield:['End shields',[105,140,115],[0,0],'Cast iron or cast steel','Close the ends and locate the bearings.','Rigid and easy to cast; keeps rotor central.'],
+fan:['Cooling fan',[70,120,190],[-132,0],'Aluminium alloy or moulded plastic','Draws air through the machine.','Removes copper and iron loss heat so insulation lasts.']};
+
+function build(t){
+ const F=[];
+ function tube(id,x0,x1,r0,r1,a0,a1,off=0){
+  const [dx,dz]=P[id][2],n=Math.max(1,Math.ceil((a1-a0)/15)),m=Math.max(1,Math.ceil((x1-x0)/15));
+  const q=(x,r,a)=>{const h=a*Math.PI/180;return[x+(dx+off)*t,r*Math.cos(h),r*Math.sin(h)+dz*t]};
+  const add=(pts,nm)=>{const d=nm[0]+nm[1]+nm[2];if(d<=.01)return;
+   const l=.62+.38*Math.max(0,(nm[2]*.75+nm[0]*.45+nm[1]*.1));
+   F.push({id,pts,l,z:pts.reduce((s,p)=>s+p[0]+p[1]+p[2],0)/pts.length})};
+  const N=(a,s)=>{const h=a*Math.PI/180;return[0,s*Math.cos(h),s*Math.sin(h)]};
+  for(let i=0;i<n;i++){const a=a0+(a1-a0)*i/n,b=a0+(a1-a0)*(i+1)/n,c=(a+b)/2;
+   for(let j=0;j<m;j++){const u=x0+(x1-x0)*j/m,v=x0+(x1-x0)*(j+1)/m;
+    add([q(u,r1,a),q(v,r1,a),q(v,r1,b),q(u,r1,b)],N(c,1));
+    if(r0)add([q(u,r0,a),q(v,r0,a),q(v,r0,b),q(u,r0,b)],N(c,-1));}
+   add([q(x1,r0,a),q(x1,r1,a),q(x1,r1,b),q(x1,r0,b)],[1,0,0]);}
+  if(a1-a0<360){const e=(a,s)=>{const h=a*Math.PI/180;add([q(x0,r0,a),q(x1,r0,a),q(x1,r1,a),q(x0,r1,a)],[0,-s*Math.sin(h),s*Math.cos(h)])};e(a0,-1);e(a1,1)}
+ }
+ tube('shaft',-145,165,0,8,0,360);
+ for(const [x,o] of [[-112,-218],[102,217]])tube('bear',x,x+10,9,20,0,360,o);
+ for(const [x,o] of [[-102,-171],[96,170]]){tube('shield',x,x+6,21,108,100,360,o);tube('shield',x-2,x+8,20,28,100,360,o)}
+ for(let a=0;a<360;a+=45)tube('fan',-86,-76,18,48,a,a+16);
+ tube('fan',-88,-74,8,18,0,360);
+ for(let x=-50;x<40;x+=10)tube('core',x,x+8.8,8,50,0,360);
+ for(let a=0;a<360;a+=22.5)tube('wind',-55,45,50,54,a+5,a+17);
+ tube('wind',-60,-55,38,54,0,360);tube('wind',45,50,38,54,0,360);
+ for(let a=0;a<360;a+=22.5)tube('comm',56,84,10,34,a+1,a+21.5);
+ for(let a=0;a<360;a+=90){tube('brush',62,76,35,48,a-6,a+6);tube('brush',60,78,48,58,a-9,a+9);
+  tube('poles',-45,35,70,92,a-8,a+8);tube('shoes',-45,35,58,69,a-25,a+25);
+  tube('field',-48,38,71,89,a+9,a+19);tube('field',-48,38,71,89,a-19,a-9);
+  tube('field',38,45,71,89,a-19,a+19);tube('field',-55,-48,71,89,a-19,a+19);
+  tube('inter',-40,30,60,92,a+41,a+49)}
+ tube('yoke',-57,47,92,108,100,360);
+ return F.sort((a,b)=>a.z-b.z);
+}
+let sel='yoke';
+function draw(){
+ const s=$('m');s.textContent='';
+ const F=build($('ex').value/100),g={},C=.866;
+ let a=1e9,b=1e9,c=-1e9,d=-1e9,last;
+ for(const f of F){
+  const pts=f.pts.map(([x,y,z])=>{const X=(x-y)*C,Y=(x+y)*.5-z;a=Math.min(a,X);b=Math.min(b,Y);c=Math.max(c,X);d=Math.max(d,Y);return X.toFixed(1)+','+Y.toFixed(1)}).join(' ');
+  if(!last||last.id!==f.id){last=el(s,'g',{});last.id_=last.id=f.id}
+  const col=(f.id===sel?[255,196,30]:P[f.id][1]).map(v=>Math.round(Math.min(255,v*f.l*1.08))),k=`rgb(${col})`;
+  el(last,'polygon',{points:pts,fill:k,stroke:k,'stroke-width':.5});
+ }
+ if($('ex').value>95){
+  for(const z of[0,300])s.insertBefore(el(s,'line',{x1:-370*C,y1:-185-z,x2:370*C,y2:185-z,stroke:'var(--mute)','stroke-width':1,'stroke-dasharray':'14 4 3 4'}),s.firstChild);
+  const keys=Object.keys(P);
+  for(const [id,x,z] of[['bear',-325,38],['shield',-270,126],['fan',-213,66],['core',-116,68],['wind',28,72],['comm',142,52],['brush',210,76],['shield',269,126],['bear',324,38],['yoke',-285,426],['inter',-138,410],['poles',-18,410],['field',117,407],['shoes',267,387],['shaft',0,-164]]){
+   const X=x*C,Y=x*.5-z;a=Math.min(a,X-16);b=Math.min(b,Y-22);c=Math.max(c,X+16);d=Math.max(d,Y+16);
+   const G=el(s,'g',{});G.id=id;el(G,'circle',{cx:X,cy:Y,r:14,fill:'var(--card)',stroke:'var(--ink)'});el(G,'text',{x:X,y:Y+5,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'var(--ink)'},keys.indexOf(id)+1)}
+ }
+ s.setAttribute('viewBox',`${a-8} ${b-8} ${c-a+16} ${d-b+16}`);
+}
+function pick(k){sel=k;const p=P[k];
+ $('info').innerHTML=`<h2>${p[0]}</h2><b>Material:</b> ${p[3]}<br><b>Function:</b> ${p[4]}<br><b>Why:</b> ${p[5]}`;
+ for(const x of $('parts').children)x.setAttribute('aria-pressed',x.dataset.k===k);draw()}
+for(const k in P){const x=document.createElement('button');x.textContent=(Object.keys(P).indexOf(k)+1)+'. '+P[k][0];x.dataset.k=k;x.onclick=()=>pick(k);$('parts').appendChild(x)}
+$('m').addEventListener('click',e=>{const g=e.target.closest('g');if(g)pick(g.id)});
+$('ex').oninput=draw;$('exr').onclick=()=>{$('ex').value=100;draw()};pick('yoke');
+
+/* winding */
+let shown=99,timer=0,type='lap',path=-1,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,flows=[],off=0;
+const COL=['#8b5cf6','#0f9d9a','#d6457f','#8a8f3a'];
+function wind(){
+ const lap=type==='lap',C=lap?16:17,yc=lap?1:9,o=.3,W=640/C;
+ const B=x=>Math.sin(4*Math.PI*(x+o)/C),e=k=>B(k)-B(k+4);
+ const order=[...Array(C)].map((_,j)=>(j*yc)%C);
+ const br=[],of=[];
+ order.forEach((k,j)=>{const prev=e(order[(j+C-1)%C]);if(prev*e(k)<0)br.push({j,seg:k,plus:prev>0})});
+ let p=br.length-1;for(let i=0;i<C;i++){const j=(br[0].j+i)%C,n=br.findIndex(q=>q.j===j);if(n>=0)p=n;of[order[j]]=p}
+ const s=$('w');s.textContent='';flows=[];
+ const cl=el(el(s,'defs',{}),'clipPath',{id:'c'});el(cl,'rect',{x:-10,y:0,width:660,height:345});
+ const g=el(s,'g',{'clip-path':'url(#c)'});
+ for(let n=-1;n<5;n++){const x=(C/8-o+n*C/4)*W,N=((n%2)+2)%2===0;
+  el(g,'rect',{x:x-C*W*.08,y:85,width:C*W*.16,height:130,fill:'var(--flux)',opacity:N?.22:.1});
+  el(g,'text',{x,y:105,'text-anchor':'middle',fill:'var(--flux)','font-weight':700,'font-size':17},N?'N ⊗':'S ⊙')}
+ const segOff=lap?1.7:-2.33;
+ for(let n=-C;n<2*C;n++){const m=((n%C)+C)%C,x=(n+segOff)*W,b=br.find(q=>q.seg===m);
+  el(g,'rect',{x:x-W/2+1,y:265,width:W-2,height:22,fill:'#cd9650',stroke:'var(--ink)','stroke-width':.5});
+  el(g,'text',{x,y:280,'text-anchor':'middle','font-size':10,fill:'#111'},m+1);
+  if(b&&shown>=C){el(g,'rect',{x:x-W/2,y:290,width:W,height:22,fill:'#444'});el(g,'text',{x,y:330,'text-anchor':'middle','font-size':18,'font-weight':700,fill:'var(--cur)'},b.plus?'+':'−')}}
+ const done=shown>=C,nk=done?-1:order[shown-1];
+ for(let k=0;k<C;k++)for(const sh of[-C,0,C]){if(order.indexOf(k)>=shown)continue;
+  const x=(k+sh)*W,xb=x+4.35*W,xm=(x+xb)/2,s0=(k+sh+segOff)*W,s1=s0+(lap?W:9*W-C*W*0),
+  end=lap?(k+sh+1+segOff)*W:(k+sh+segOff+9)*W,col=done?COL[of[k]]:k===nk?'var(--cur)':'#8a96a3',op=!done||path<0||path===of[k]?1:.1;
+  const a=`M${s0} 265L${x} 230V80L${xm} ${35+k%2*8}`,z=`M${xm} ${35+k%2*8}L${xb} 80V230L${end} 265`;
+  const G=el(g,'g',{fill:'none',opacity:op});
+  el(G,'path',{d:a,stroke:col,'stroke-width':k===nk?4.5:2.2});el(G,'path',{d:z,stroke:col,'stroke-width':k===nk?4.5:2.2,'stroke-dasharray':'6 3'});
+  const fwd=e(k)>0;if(done){
+  flows.push({n:el(G,'path',{d:a+z.replace(/^M[^L]+/,''),stroke:'var(--cur)','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':'1 27'}),d:fwd?-1:1});
+  for(const [ax,up] of[[x,fwd],[xb,!fwd]])el(G,'path',{d:up?`M${ax-5} 164L${ax} 152L${ax+5} 164Z`:`M${ax-5} 152L${ax} 164L${ax+5} 152Z`,fill:'var(--cur)'});
+  }el(G,'text',{x:x+2,y:225,'font-size':10,fill:'var(--ink)'},k+1);
+ }
+ const n=br.length;
+ $('paths').textContent='';[-1,...Array(n).keys()].forEach(i=>{const b=document.createElement('button');b.textContent=i<0?'All paths':`Path ${i+1}`;if(i>=0)b.style.borderBottom=`4px solid ${COL[i]}`;b.setAttribute('aria-pressed',path===i);b.onclick=()=>{path=i;wind()};$('paths').appendChild(b)});
+ $('winfo').innerHTML=(lap?
+ `<p><b>Lap:</b> Y<sub>b</sub> = 9, Y<sub>f</sub> = 7, Y<sub>c</sub> = 1. A = P = <b>4 paths</b>, 4 brushes. Suited to high current, low voltage.</p><p class="f">E = PΦZN/(60A) = 4×0.02×440×1500/(60×4) = 220 V</p>`:
+ `<p><b>Wave:</b> Y<sub>b</sub> = 9, Y<sub>f</sub> = 9, Y<sub>c</sub> = 9. <b>A = 2 paths</b>. Two brushes are enough (shown); machines may fit 4. Suited to high voltage, low current.</p><p class="f">E = PΦZN/(60A) = 4×0.02×440×1500/(60×2) = 440 V</p>`)+
+ `<p><small>Brush segments: ${br.map(b=>(b.seg+1)+(b.plus?' (+)':' (−)')).join(', ')}. Numbers on the conductors are coil numbers. Lines leaving one edge re-enter at the other.</small></p>`;
+ for(const [id] of[['lap'],['wave']])$(id).setAttribute('aria-pressed',id===type);
+ $('how').innerHTML=done?'Full winding shown. Press <b>Add coil</b> to wind it from the first coil.':`<b>Coil ${nk+1}</b> (${shown} of ${C}): lead on segment ${nk+1} → top of slot ${nk+1} → across the back → bottom of slot ${(nk+4)%C+1} → segment <b>${(nk+yc)%C+1}</b>. The next coil starts on that segment.`+(lap?' Each coil overlaps the one before: it laps back.':' It moves forward like a wave; after 2 coils you are one segment past where you began.');
+ $('auto').textContent=timer?'Stop':'Wind it for me';go3(br);
+ step();
+}
+function step(){for(const f of flows)f.n.setAttribute('stroke-dashoffset',f.d*off)}
+function tick(){if(run){off=(off+.4)%28;step()}requestAnimationFrame(tick)}
+function label(){$('play').textContent=run?'Pause':'Play'}
+const total=()=>type==='lap'?16:17,halt=()=>{clearInterval(timer);timer=0},go=n=>{halt();shown=n;path=-1;wind()};
+$('lap').onclick=()=>{type='lap';go(99)};$('wave').onclick=()=>{type='wave';go(99)};
+$('next').onclick=()=>go(shown>=total()?1:shown+1);$('prev').onclick=()=>go(Math.max(1,Math.min(shown,total())-1));$('all').onclick=()=>go(99);
+$('auto').onclick=()=>{if(timer){halt();wind();return}shown=1;path=-1;timer=setInterval(()=>{shown++;if(shown>=total())halt();wind()},1200);wind()};
+$('play').onclick=()=>{run=!run;label()};$('rst').onclick=()=>{halt();shown=99;off=0;path=-1;run=false;label();wind()};
+let prog=1,key='',br3=[],raf=0,drag=null;
+function go3(br){br3=br;const k=type+shown;if(k!==key){key=k;prog=shown<total()&&!matchMedia('(prefers-reduced-motion:reduce)').matches?0:1}
+ $('how3').innerHTML=$('how').innerHTML;$('a3').textContent=$('auto').textContent;$('l3').setAttribute('aria-pressed',type==='lap');$('w3').setAttribute('aria-pressed',type==='wave');anim()}
+function anim(){cancelAnimationFrame(raf);draw3();if(prog<1){prog=Math.min(1,prog+.02);raf=requestAnimationFrame(anim)}}
+function draw3(){
+ const lap=type==='lap',C=total(),yc=lap?1:9,so=lap?1.7:-2.33,ya=$('yaw').value*Math.PI/180,pi=$('pit').value*Math.PI/180,items=[];
+ const pr=(x,r,a)=>{const h=2*Math.PI*a/C+Math.PI/2,y=r*Math.cos(h),z=r*Math.sin(h),X=x*Math.cos(ya)+y*Math.sin(ya),n=x*-Math.sin(ya)*-1-y*Math.cos(ya);return[X,-(z*Math.cos(pi)-n*Math.sin(pi)),n*Math.cos(pi)+z*Math.sin(pi)]};
+ const add=(q,t,at,bias=0)=>items.push({z:q.reduce((s,p)=>s+p[2],0)/q.length+bias,t,at}),str=q=>q.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+ const poly=(q,fill,op,b)=>add(q,'polygon',{points:str(q),fill,'fill-opacity':op,stroke:'#555','stroke-width':.4,'stroke-opacity':op},b);
+ const line=(q,c,w,b)=>add(q,'polyline',{points:str(q),fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round'},b);
+ const label=(p,s,c)=>items.push({z:p[2]+4,t:'text',s,at:{x:p[0],y:p[1]+3,'text-anchor':'middle','font-size':8,'font-weight':700,fill:c}});
+ const see=$('see').checked?.22:1;
+ for(let i=0;i<C;i++){
+  for(let x=-80;x<80;x+=32)poly([pr(x,56,i+.15),pr(x+32,56,i+.15),pr(x+32,56,i+.85),pr(x,56,i+.85)],'#8d959e',see);
+  for(const x of[-80,80])poly([pr(x,10,i),pr(x,56,i+.15),pr(x,56,i+.85),pr(x,10,i+1)],'#6f7780',see);
+  label(pr(-82,70,i),i+1,'var(--mute)');
+  const a=i+so;poly([pr(-132,32,a-.46),pr(-108,32,a-.46),pr(-108,32,a+.46),pr(-132,32,a+.46)],'#cd9650',1);
+  label(pr(-137,37,a),i+1,'var(--ink)');
+ }
+ for(let x=-170;x<140;x+=15)line([pr(x,0,0),pr(x+15,0,0)],'#9aa3ab',9);
+ const order=[...Array(C)].map((_,j)=>(j*yc)%C),done=shown>=C;
+ order.slice(0,shown).forEach((k,j)=>{
+  const now=!done&&j===shown-1,path=[];
+  const run=(x0,r0,a0,x1,r1,a1,w,bulge=0)=>{for(let i=0;i<8;i++){const at=t=>pr(x0+(x1-x0)*t+bulge*Math.sin(Math.PI*t),r0+(r1-r0)*t,a0+(a1-a0)*t);path.push([at(i/8),at((i+1)/8),w])}};
+  run(-108,33,k+so,-80,62,k,2);run(-80,62,k,80,62,k,3.6);run(80,62,k,80,50,k+4.3,2,32);run(80,50,k+4.3,-80,50,k+4.3,1.6);run(-80,50,k+4.3,-108,33,k+yc+so,1.6);
+  const col=now?'var(--cur)':done?`hsl(${k*360/C},65%,50%)`:'#7d8894';
+  path.slice(0,now?Math.ceil(prog*path.length):path.length).forEach(([p,q,w])=>line([p,q],col,now?w+1.5:w));
+ });
+ if(done)for(const b of br3)line([pr(-120,34,b.seg+so),pr(-120,52,b.seg+so)],'#222',10);
+ const s=$('d');s.textContent='';items.sort((a,b)=>a.z-b.z).forEach(o=>el(s,o.t,o.at,o.s));
+}
+for(const [a,b] of[['l3','lap'],['w3','wave'],['a3','auto'],['p3','prev'],['n3','next'],['f3','all']])$(a).onclick=()=>$(b).click();
+$('yaw').oninput=$('pit').oninput=$('see').onchange=draw3;
+$('v3').onclick=()=>{$('yaw').value=-52;$('pit').value=26;draw3()};
+$('d').onpointerdown=e=>{drag=[e.clientX,+$('yaw').value];$('d').setPointerCapture(e.pointerId)};
+$('d').onpointermove=e=>{if(drag){$('yaw').value=((drag[1]+(e.clientX-drag[0])*.6+540)%360)-180;draw3()}};
+$('d').onpointerup=$('d').onpointercancel=()=>drag=null;
+label();wind();tick();
+</script>
+<script>
+(()=>{
+const tab=n=>{$('m1').hidden=n!==1;$('m2').hidden=n!==2;$('t1').setAttribute('aria-pressed',n===1);$('t2').setAttribute('aria-pressed',n===2);if(n===2){coil();graph()}};
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let th=Math.PI/6,play=!still,yaw=-50,pit=24,drag,last=0;
+function coil(){
+ const s=$('c3'),it=[],y0=yaw*Math.PI/180,p0=pit*Math.PI/180,c=Math.cos(th),slip=$('slip').checked;
+ const pr=(x,y,z)=>{const X=x*Math.cos(y0)+y*Math.sin(y0),n=x*Math.sin(y0)-y*Math.cos(y0);return[X,-(z*Math.cos(p0)-n*Math.sin(p0)),n*Math.cos(p0)+z*Math.sin(p0)]};
+ const P2=(x,r,a)=>pr(x,r*Math.cos(a),r*Math.sin(a));
+ const add=(q,t,at,txt)=>it.push({z:q.reduce((a,p)=>a+p[2],0)/q.length,t,at,txt});
+ const line=(a,b,col,w)=>{for(let i=0;i<8;i++){const q=[i,i+1].map(j=>a.map((v,k)=>v+(b[k]-v)*j/8));add(q,'line',{x1:q[0][0],y1:q[0][1],x2:q[1][0],y2:q[1][1],stroke:col,'stroke-width':w,'stroke-linecap':'round'})}};
+ const poly=(q,fill,op)=>add(q,'polygon',{points:q.map(p=>p[0]+','+p[1]).join(' '),fill,'fill-opacity':op,stroke:fill});
+ const text=(p,t,col)=>it.push({z:p[2]+60,t:'text',at:{x:p[0],y:p[1],fill:col,'font-size':11,'font-weight':700,'text-anchor':'middle'},txt:t});
+ const arrow=(a,d,col,name)=>{const b=a.map((v,i)=>v+d[i]),A=pr(...a),B=pr(...b),u=Math.atan2(B[1]-A[1],B[0]-A[0]);if(Math.hypot(...d)<4)return;line(A,B,col,2.5);add([B,B],'path',{d:`M${B[0]} ${B[1]}L${B[0]-9*Math.cos(u-.45)} ${B[1]-9*Math.sin(u-.45)}L${B[0]-9*Math.cos(u+.45)} ${B[1]-9*Math.sin(u+.45)}Z`,fill:col});text(B,name,col)};
+ for(const [y,n,col] of[[-95,'N','#c2453d'],[95,'S','#3567b5']]){for(let x=-55;x<55;x+=22)for(let z=-50;z<50;z+=25)poly([pr(x,y,z),pr(x+22,y,z),pr(x+22,y,z+25),pr(x,y,z+25)],col,.55);text(pr(0,y,66),n,col)}
+ for(const z of[-30,30])for(const x of[-40,40])line(pr(x,-90,z),pr(x,90,z),'var(--flux)',.7);
+ line(pr(-150,0,0),pr(100,0,0),'#9aa3ab',4);
+ const ang=[th,th+Math.PI],col=['#d8892b','#8f5a1d'];
+ ang.forEach((a,i)=>{const seg=slip?-100-i*20:-100;
+  line(P2(-60,50,a),P2(60,50,a),col[i],6);line(P2(-60,50,a),P2(seg,16,a),col[i],3);
+  const span=slip?Math.PI:Math.PI/2-.1;for(let j=0;j<12;j++){const u=a-span+j*span/6,v=u+span/6;poly([P2(seg-12,18,u),P2(seg,18,u),P2(seg,18,v),P2(seg-12,18,v)],col[i],1)}
+  text(P2(60,62,a),i?'B':'A','var(--ink)');
+  if($('arr').checked){const h=[0,50*Math.cos(a),50*Math.sin(a)],e=(i?1:-1)*c;
+   arrow(h,[0,34,0],'var(--flux)','B');arrow(h,[0,-34*Math.sin(a),34*Math.cos(a)],'#a855f7','M');arrow(h,[48*e,0,0],'var(--cur)','I')}});
+ line(P2(60,50,th),P2(60,50,th+Math.PI),col[0],4);
+ for(const [a,sign,x] of slip?[[0,'brush 1',-106],[0,'brush 2',-126]]:[[0,'+',-106],[Math.PI,'−',-106]]){line(P2(x,19,a),P2(x,36,a),'#333',10);text(P2(x,48,a),sign,'var(--ink)')}
+ s.textContent='';it.sort((a,b)=>a.z-b.z).forEach(o=>el(s,o.t,o.at,o.txt));
+ const w=$('wf');w.textContent='';
+ const trace=(mid,f,col,name)=>{el(w,'line',{x1:30,x2:390,y1:mid,y2:mid,stroke:'var(--line)'});let d='';for(let i=0;i<=360;i+=3)d+=(i?'L':'M')+(30+i)+' '+(mid-34*f(Math.cos(i*Math.PI/180)));el(w,'path',{d,fill:'none',stroke:col,'stroke-width':2.5});el(w,'text',{x:30,y:mid-40,fill:col,'font-size':12},name);el(w,'circle',{cx:30+deg(),cy:mid-34*f(c),r:5,fill:col})};
+ trace(52,v=>v,'var(--emf)','EMF inside the coil: AC');trace(150,slip?v=>v:Math.abs,'var(--cur)',slip?'Between slip ring brushes: AC':'Between commutator brushes: DC (pulsating)');
+ el(w,'line',{x1:30+deg(),x2:30+deg(),y1:10,y2:185,stroke:'var(--mute)','stroke-dasharray':'3 3'});
+ $('cf2').textContent=`e = Eₘ cos θ = ${c.toFixed(2)} Eₘ   (θ = ${Math.round(deg())}°)`;
+ $('ct').textContent=Math.abs(c)<.15?'Coil sides move along the flux, so EMF is almost zero. This is where the commutator swaps brushes.':`Current in side A flows ${c>0?'towards':'away from'} the ${slip?'ring':'commutator'} end.`+(slip?' Slip rings keep each brush on the same side, so the output alternates.':' The + brush always touches the side that is pushing current out.');
+ $('ca').value=Math.round(deg())%360;$('cp').textContent=play?'Pause':'Play';
+}
+function deg(){return((th*180/Math.PI)%360+360)%360}
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(play&&!$('m2').hidden){th+=dt*$('cs').value;coil()}requestAnimationFrame(loop)}
+const set=d=>{play=false;th=d*Math.PI/180;coil()},view=(a,b)=>{yaw=a;pit=b;coil()};
+$('cp').onclick=()=>{play=!play;coil()};$('cb').onclick=()=>set(deg()-15);$('cf').onclick=()=>set(deg()+15);$('cr').onclick=()=>{yaw=-50;pit=24;set(30)};$('ca').oninput=()=>set(+$('ca').value);
+$('v1').onclick=()=>view(-50,24);$('v2').onclick=()=>view(-90,0);$('v3b').onclick=()=>view(0,80);$('arr').onchange=$('slip').onchange=coil;
+$('c3').onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pit];$('c3').setPointerCapture(e.pointerId)};
+$('c3').onpointermove=e=>{if(drag)view(drag[2]+(e.clientX-drag[0])*.6,Math.max(-60,Math.min(85,drag[3]+(e.clientY-drag[1])*.5)))};
+$('c3').onpointerup=$('c3').onpointercancel=()=>drag=null;
+$('c3').onkeydown=e=>{const k={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(k){e.preventDefault();view(yaw+k[0],Math.max(-60,Math.min(85,pit+k[1])))}};
+
+const V=[10,70,130,180,215,240,255];
+const occ=i=>{if(i>=1.2)return 255+40*(i-1.2);const k=Math.floor(i/.2+1e-9);return V[k]+(V[k+1]-V[k])*(i/.2-k)};
+let n=0,run=0,pts=[];
+function graph(){
+ const R=+$('rf').value,N=+$('rn').value,k=N/1500,lost=$('lost').checked,rv=$('rv').checked;
+ let E=lost?0:10*k;if(rv&&!lost)E/=1+300*k/R;
+ pts=[[0,E]];if(!lost&&!rv)for(let j=0;j<200;j++){const i=E/R,e=occ(i)*k;pts.push([i,E],[i,e]);if(Math.abs(e-E)<.05)break;E=e}
+ n=Math.min(n,pts.length);
+ const s=$('oc'),X=i=>40+i*260,Y=v=>270-v*.75;s.textContent='';
+ const ln=(a,b,c,d,col,x)=>el(s,'line',{x1:X(a),y1:Y(b),x2:X(c),y2:Y(d),stroke:col,...x});
+ const tx=(x,y,t,col)=>el(s,'text',{x,y,fill:col||'var(--mute)','font-size':11},t);
+ for(let v=0;v<=300;v+=50){ln(0,v,1.4,v,'var(--line)',{'stroke-width':.6});tx(12,Y(v)+4,v)}
+ for(let i=0;i<1.5;i+=.2)tx(X(i)-6,286,i.toFixed(1));tx(180,302,'Field current If (A)');tx(4,12,'E (V)');
+ let d='';for(let i=0;i<=1.401;i+=.02)d+=(i?'L':'M')+X(i)+' '+Y(lost?occ(i)*k-10*k*Math.max(0,1-i/.2):occ(i)*k);
+ el(s,'path',{d,fill:'none',stroke:'var(--emf)','stroke-width':2.5});
+ const end=r=>Math.min(1.4,350/r);ln(0,0,end(R),R*end(R),'var(--cur)',{'stroke-width':2});
+ const Rc=300*k;ln(0,0,end(Rc),Rc*end(Rc),'var(--mute)',{'stroke-dasharray':'5 4'});
+ tx(250,240,'Orange: field line','var(--cur)');tx(250,254,'Green: OCC','var(--emf)');tx(250,268,'Dashed: critical R');
+ const shown=pts.slice(0,Math.max(1,n));
+ el(s,'polyline',{points:shown.map(p=>X(p[0])+','+Y(p[1])).join(' '),fill:'none',stroke:'var(--flux)','stroke-width':2});
+ const q=shown[shown.length-1];el(s,'circle',{cx:X(q[0]),cy:Y(q[1]),r:5,fill:'var(--flux)'});
+ $('rfv').textContent=R+' Ω';$('rnv').textContent=N+' rpm';
+ $('bf').textContent=`E = ${q[1].toFixed(0)} V, If = ${(rv?-q[1]/R:q[0]).toFixed(2)} A  |  critical R ≈ ${Math.round(Rc)} Ω, critical speed ≈ ${R*5} rpm`;
+ $('bt').textContent=lost?'No residual flux: nothing to start with, so E stays at 0. Remedy: flash the field from a DC supply.':rv?'The field current opposes the residual flux and cancels it, so voltage cannot rise. Remedy: swap the field terminals (or reverse rotation back).':R>Rc*1.02?'Field resistance is above critical (speed is below critical): the line meets the curve low down, so voltage stays small.':Math.abs(R-Rc)<=Rc*.02?'Close to critical: the voltage is unstable and sensitive to small changes.':'Each step: E drives If = E/Rf, and that If raises E on the curve, until both agree.';
+ $('bp').textContent=run?'Pause':'Build up';
+}
+const stop=()=>{clearInterval(run);run=0},adv=()=>{n=Math.min(pts.length,n?n+1:2);if(n>=pts.length)stop();graph()};
+$('bp').onclick=()=>{if(run)stop();else{if(n>=pts.length)n=0;run=setInterval(adv,350)}graph()};
+$('bs').onclick=()=>{stop();adv()};$('br').onclick=()=>{stop();n=0;graph()};
+for(const id of['rf','rn','lost','rv'])$(id).oninput=()=>{stop();n=0;graph()};
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(()=>{
+const R=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function scene(id,yaw,pit,redraw){
+ const s=$(id),V={yaw,pit};let dr,it=[];
+ const pr=(x,y,z)=>{const a=V.yaw*R,b=V.pit*R,X=x*Math.cos(a)+z*Math.sin(a),n=-x*Math.sin(a)+z*Math.cos(a);return[X,-(y*Math.cos(b)-n*Math.sin(b)),n*Math.cos(b)+y*Math.sin(b)]};
+ const add=(q,t,at,txt,bias=0)=>it.push({z:q.reduce((a,p)=>a+p[2],0)/q.length+bias,t,at,txt});
+ V.poly=(q,fill,op=1)=>{const p=q.map(v=>pr(...v));add(p,'polygon',{points:p.map(v=>v[0]+','+v[1]).join(' '),fill,'fill-opacity':op,stroke:'#555','stroke-width':.4})};
+ V.line=(a,b,c,w,o={},bias=0)=>{for(let i=0;i<6;i++){const q=[i,i+1].map(j=>pr(...a.map((v,k)=>v+(b[k]-v)*j/6)));add(q,'line',{x1:q[0][0],y1:q[0][1],x2:q[1][0],y2:q[1][1],stroke:c,'stroke-width':w,...o},null,bias)}};
+ V.text=(v,t,c,size=11)=>{const p=pr(...v);add([p],'text',{x:p[0],y:p[1]+size*.35,fill:c,'font-size':size,'font-weight':700,'text-anchor':'middle'},t,3)};
+ V.arrow=(a,b,c,w)=>{if(Math.hypot(b[0]-a[0],b[1]-a[1])<3)return;V.line(a,b,c,w,{},60);const A=pr(...a),B=pr(...b),u=Math.atan2(B[1]-A[1],B[0]-A[0]);add([B],'path',{d:`M${B[0]} ${B[1]}L${B[0]-8*Math.cos(u-.5)} ${B[1]-8*Math.sin(u-.5)}L${B[0]-8*Math.cos(u+.5)} ${B[1]-8*Math.sin(u+.5)}Z`,fill:c},null,62)};
+ V.flush=()=>{s.textContent='';it.sort((a,b)=>a.z-b.z).forEach(o=>el(s,o.t,o.at,o.txt));it=[]};
+ V.view=(y,p)=>{V.yaw=y;V.pit=clamp(p,-20,75);redraw()};
+ s.onpointerdown=e=>{dr=[e.clientX,e.clientY,V.yaw,V.pit];s.setPointerCapture(e.pointerId)};
+ s.onpointermove=e=>{if(dr)V.view(dr[2]-(e.clientX-dr[0])*.5,dr[3]+(e.clientY-dr[1])*.4)};
+ s.onpointerup=s.onpointercancel=()=>dr=null;
+ s.onkeydown=e=>{const k={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,8],ArrowDown:[0,-8]}[e.key];if(k){e.preventDefault();V.view(V.yaw+k[0],V.pit+k[1])}};
+ return V}
+
+let rot=0,spin=0,x=0,kp=0;
+const A=scene('a3d',-18,14,()=>arm()),K=scene('k3d',-20,30,()=>com());
+const wrap=a=>((a+180)%360+360)%360-180;
+function field(f,L,beta){
+ const d=Math.min(Math.abs(wrap(f)),Math.abs(wrap(f-180))),s=Math.cos(f*R)>=0?1:-1;
+ const main=s*(d<=50?1:Math.max(0,1-(d-50)/40));
+ let a=.9*L*(1-Math.abs(wrap(f-90-beta))/90)*(d<=50?1:Math.max(.3,1-(d-50)/30*.7));
+ if($('cw').checked&&d<=50)a*=.1;
+ if($('ip').checked&&d>80)a=-.25*L*(Math.sin(f*R)>0?1:-1);
+ let r=main+a;if(Math.abs(r)>1)r=Math.sign(r)*(1+(Math.abs(r)-1)*.5);return[main,a,r]}
+function arm(){
+ const L=$('ld').value/100,cw=$('cw').checked,ip=$('ip').checked;
+ let mna=90;const save=$('ip').checked;$('ip').checked=false;for(let f=60;f<175;f++)if(field(f,L,0)[2]<=0){mna=f;break}
+ const shift=Math.max(0,mna-90),beta=$('sh').checked?shift:0;$('ip').checked=save;
+ const P=(r,f,z)=>[r*Math.cos(f*R),r*Math.sin(f*R),z];
+ for(const [c,n,col] of[[180,'N','#c2453d'],[0,'S','#3567b5']]){for(let f=c-50;f<c+50;f+=20){A.poly([P(70,f,30),P(100,f,30),P(100,f+20,30),P(70,f+20,30)],col,.6);A.poly([P(100,f,-30),P(100,f,30),P(100,f+20,30),P(100,f+20,-30)],col,.35)}A.text(P(90,c,32),n,'#fff',16);
+  if(cw)for(let f=c-36;f<=c+36;f+=18)A.text(P(75,f,32),Math.cos(f*R)>0?'⊙':'⊗','var(--ink)',11)}
+ if(ip)for(const [f,n] of[[90,'N'],[270,'S']]){A.poly([P(72,f-7,30),P(102,f-5,30),P(102,f+5,30),P(72,f+7,30)],'#7c5ca8');A.text(P(92,f,32),n,'#fff')}
+ for(let f=0;f<360;f+=22.5){A.poly([P(56,f,30),P(56,f+22.5,30),[0,0,30]],'#8d959e',.55);A.poly([P(56,f,-30),P(56,f,30),P(56,f+22.5,30),P(56,f+22.5,-30)],'#777f88',.5)}
+ for(let i=0;i<16;i++){const f=i*22.5+11+rot;A.line(P(50,f,-34),P(50,f,31),'#d8892b',4);if(L)A.text(P(48,f,33),Math.cos((f-beta)*R)<0?'⊙':'⊗','var(--ink)',13)}
+ for(let f=0;f<360;f+=15){const r=field(f,L,beta)[2];if(Math.abs(r)>.06){const a=P(57,f,31),b=P(57+13*Math.abs(r),f,31);A.arrow(r>0?a:b,r>0?b:a,'var(--emf)',1.5)}}
+ const fm=[36,0],aa=(90+beta)*R,mag=32*L*(cw?.2:1),fa=[mag*Math.cos(aa),mag*Math.sin(aa)];
+ A.arrow([0,0,36],[...fm,36],'var(--flux)',3);A.arrow([0,0,36],[...fa,36],'#a855f7',3);A.arrow([0,0,36],[fm[0]+fa[0],fm[1]+fa[1],36],'var(--emf)',4);
+ A.line(P(68,90,34),P(68,270,34),'#888',1,{'stroke-dasharray':'3 3'},20);A.line(P(68,mna,35),P(68,mna+180,35),'#d33',2,{'stroke-dasharray':'6 3'},30);
+ for(const [f,sg] of[[90+beta,'brush'],[270+beta,'brush']]){A.line(P(20,f,38),P(36,f,38),'#222',11,{},70);A.text(P(65,f+7,38),sg,'var(--ink)',9)}
+ A.text(P(108,135,30),'leading tip','var(--mute)',9);A.text(P(108,225,30),'trailing tip','var(--mute)',9);A.flush();
+ const g=$('bg');g.textContent='';el(g,'line',{x1:20,x2:380,y1:85,y2:85,stroke:'var(--line)'});
+ for(const [k,c,n] of[[0,'var(--flux)','main'],[1,'#a855f7','armature'],[2,'var(--emf)','resultant']]){let d='';for(let f=0;f<=360;f+=3)d+=(f?'L':'M')+(20+f)+' '+(85-52*field(f,L,beta)[k]);el(g,'path',{d,fill:'none',stroke:c,'stroke-width':k===2?3:1.5});el(g,'text',{x:25+k*75,y:12,fill:c,'font-size':12},n)}
+ for(const f of[90+beta,270+beta])el(g,'line',{x1:20+f,x2:20+f,y1:20,y2:150,stroke:'var(--ink)','stroke-dasharray':'4 3'});
+ for(const [f,t] of[[0,'S'],[135,'N lead'],[225,'N trail'],[350,'S']])el(g,'text',{x:20+f,y:165,fill:'var(--mute)','font-size':10,'text-anchor':'middle'},t);
+ $('ldv').textContent=Math.round(L*100)+'%';
+ $('af2').textContent=`MNA shift ≈ ${Math.round(shift)}° with rotation (no interpoles)  |  N tips: leading ${Math.abs(field(135,L,beta)[2]).toFixed(2)}, trailing ${Math.abs(field(225,L,beta)[2]).toFixed(2)} pu`;
+ $('at').textContent=(!L?'No load: no armature current, so only the main flux exists and MNA lies on GNA.':'Armature flux crosses the main flux. The leading tip weakens and the trailing tip strengthens (less, because of saturation).')+($('sh').checked?' Shifted brushes suit one load only and add a demagnetising component.':'')+(ip?' Interpoles cancel the reaction in the brush zone and induce a voltage that opposes reactance voltage.':'')+(cw?' The compensating winding, in series with the armature, cancels reaction under the pole faces.':'')+(ip&&$('sh').checked?' With interpoles, brushes are normally left on GNA.':'');
+ $('ap').textContent=spin?'Pause':'Rotate'}
+function com(){
+ const m=$('md').value,cur=t=>m==='l'?1-2*t:m==='d'?1-2*t**2.5:-1+2*(1-t)**2.5,i=cur(x);
+ const box=(x0,x1,y0,y1,c,o)=>{K.poly([[x0,y0,20],[x1,y0,20],[x1,y1,20],[x0,y1,20]],c,o);K.poly([[x0,y1,-20],[x1,y1,-20],[x1,y1,20],[x0,y1,20]],c,o*.7)};
+ const sa=x*60,Ja=x<.999?(1+i)/(2*(1-x)):(m==='d'?2.5:m==='l'?1:0),Jb=x>.001?(1-i)/(2*x):(m==='a'?2.5:m==='l'?1:0);
+ box(-29+sa,29+sa,-40,-15,'#cd9650',1);box(-89+sa,-31+sa,-40,-15,'#cd9650',1);
+ box(-30,30,-14,18,'#555',.85);K.text([0,5,22],'brush','#fff');K.arrow([0,20,0],[0,52,0],'var(--cur)',4);K.text([14,48,0],'2I','var(--cur)');
+ const a=sa,b=sa-60;
+ for(const [p,q] of[[[a,-40,0],[a,-75,0]],[[a,-75,0],[b,-75,0]],[[b,-75,0],[b,-40,0]]])K.line(p,q,'#d8892b',4);
+ K.text([a,-30,24],'a','#111');K.text([b,-30,24],'b','#111');
+ const mid=(a+b)/2;if(Math.abs(i)>.05)K.arrow([mid-22*i,-84,0],[mid+22*i,-84,0],'var(--cur)',3);K.text([mid,-64,0],'coil i','var(--ink)');
+ const spark=m==='d'&&x>.75||m==='a'&&x<.25;
+ if(spark){const sx=m==='d'?30:-30;for(const [dx,dy] of[[8,8],[-6,11],[11,-3],[3,14]])K.line([sx,-15,23],[sx+dx,-15+dy,23],'#ffcc00',2.5,{},80)}
+ K.arrow([50,-90,0],[95,-90,0],'var(--mute)',2);K.text([72,-100,0],'motion','var(--mute)',9);K.flush();
+ const g=$('kg');g.textContent='';let d='';for(let t=0;t<=1.001;t+=.02)d+=(t?'L':'M')+(40+320*t)+' '+(75-55*cur(Math.min(1,t)));
+ el(g,'line',{x1:40,x2:360,y1:75,y2:75,stroke:'var(--line)'});el(g,'path',{d:'M40 20L360 130',stroke:'var(--mute)','stroke-dasharray':'4 3'});el(g,'path',{d,fill:'none',stroke:'var(--cur)','stroke-width':3});el(g,'circle',{cx:40+320*x,cy:75-55*i,r:5,fill:'var(--cur)'});
+ for(const [px,py,t] of[[10,24,'+I'],[10,134,'−I'],[345,146,'Tᴄ']])el(g,'text',{x:px,y:py,fill:'var(--mute)','font-size':12},t);
+ $('kf2').textContent=`i = ${i.toFixed(2)} I | Eᵣ = L·2I/Tᴄ (average) | density: a ${Ja.toFixed(1)}, b ${Jb.toFixed(1)}${spark?' | SPARKING':''}`;
+ $('kt').textContent={l:'Current changes uniformly and brush current density is even, so there is no sparking.',d:'Reactance voltage holds the current back. It must then change in a rush, crowding current into the trailing brush edge, which sparks. Remedy: interpoles.',a:'A reversing voltage that is too strong changes the current early, crowding it at the leading brush edge. A slight acceleration is acceptable.'}[m];
+ $('kx').value=x*100;$('kp').textContent=kp?'Pause':'Play'}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!$('m3').hidden){if(spin){rot=(rot+dt*30)%360;arm()}if(kp){x+=dt*.25;if(x>=1){x=1;kp=0}com()}}requestAnimationFrame(loop)}
+for(const n of['ld','sh','ip','cw'])$(n).oninput=arm;
+$('ap').onclick=()=>{spin=!spin;arm()};$('ar').onclick=()=>{spin=0;rot=0;$('ld').value=70;for(const n of['sh','ip','cw'])$(n).checked=false;A.view(-18,14)};
+$('af').onclick=()=>A.view(0,0);$('a3q').onclick=()=>A.view(-30,22);
+const setx=v=>{kp=0;x=clamp(v,0,1);com()};
+$('kp').onclick=()=>{if(x>=1)x=0;kp=!kp;com()};$('kb').onclick=()=>setx(x-.1);$('kf').onclick=()=>setx(x+.1);$('kr').onclick=()=>{K.yaw=-20;K.pit=30;setx(0)};$('kx').oninput=()=>setx($('kx').value/100);$('md').onchange=()=>setx(0);
+const o1=$('t1').onclick,o2=$('t2').onclick,hide=()=>{$('m3').hidden=true;$('t3').setAttribute('aria-pressed',false)};
+$('t1').onclick=()=>{hide();o1()};$('t2').onclick=()=>{hide();o2()};
+$('t3').onclick=()=>{for(const n of[1,2]){$('m'+n).hidden=true;$('t'+n).setAttribute('aria-pressed',false)}$('m3').hidden=false;$('t3').setAttribute('aria-pressed',true);arm();com()};
+requestAnimationFrame(loop);
+})();
+</script>
+<script>
+(()=>{
+const clr=id=>{const s=$(id);s.textContent='';return s};
+const T=(s,x,y,t,c,z=11)=>el(s,'text',{x,y,fill:c||'var(--ink)','font-size':z,'text-anchor':'middle'},t);
+const W=(s,d,c='var(--ink)',w=1.5,o={})=>el(s,'path',{d,fill:'none',stroke:c,'stroke-width':w,...o});
+const O=(s,x,y,t,r=16)=>{el(s,'circle',{cx:x,cy:y,r,fill:'var(--card)',stroke:'var(--ink)','stroke-width':1.5});T(s,x,y+4,t)};
+const B=(s,x,y,t,w=46,h=22)=>{el(s,'rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:'var(--card)',stroke:'var(--ink)'});T(s,x,y+4,t,null,10)};
+
+let flow=[],go=!matchMedia('(prefers-reduced-motion:reduce)').matches,off=0;
+function circ(){const t=$('ty').value,s=clr('ci'),comp=t==='cum'||t==='dif',lng=$('ls').value==='l';$('ls').hidden=!comp;flow=[];
+ const I=d=>{W(s,d);flow.push(W(s,d,'var(--cur)',4,{'stroke-dasharray':'2 18','stroke-linecap':'round'}))};
+ I('M110 180V50H340V190H110V180');
+ const sh=t==='shu'?220:comp?(lng?260:155):0,se=t==='ser'?220:comp?(lng?175:240):0;
+ if(sh){I(`M${sh} 50V190`);B(s,sh,120,'Shunt F',54,40)}
+ if(se)B(s,se,50,t==='dif'?'Series −':comp?'Series +':'Series F',58);
+ if(t==='sep'){I('M20 70H70V170H20Z');B(s,70,120,'Field',40,40);B(s,20,120,'DC',30,30)}
+ O(s,110,120,'G',24);B(s,340,120,'Load',44,50);T(s,125,88,'+');T(s,125,160,'−');T(s,320,40,'Iʟ →','var(--cur)');
+ $('cq').textContent={sep:'Ia = Iʟ ; V = Eg − Ia·Ra − Vb',ser:'Ia = Ise = Iʟ ; V = Eg − Ia(Ra+Rse) − Vb',shu:'Ia = Iʟ + Ish ; Ish = V/Rsh ; V = Eg − Ia·Ra − Vb'}[t]||((lng?'Long shunt: Ise = Ia = Iʟ + Ish ; V = Eg − Ia(Ra+Rse) − Vb':'Short shunt: Ise = Iʟ ; Ish = (V + Iʟ·Rse)/Rsh ; V = Eg − Ia·Ra − Iʟ·Rse − Vb')+(t==='dif'?' ; series flux opposes shunt flux':' ; series flux aids shunt flux'))}
+function tick(){if(go&&!$('m4').hidden){off-=.5;for(const f of flow)f.setAttribute('stroke-dashoffset',off)}requestAnimationFrame(tick)}
+$('ty').onchange=$('ls').onchange=circ;$('qp').onclick=()=>{go=!go;$('qp').textContent=go?'Pause':'Play'};$('qr').onclick=()=>{off=0;go=false;$('qp').textContent='Play';$('ty').value='sep';circ()};
+
+const sh=x=>220-6*x-8*x*x-10*x-Math.min(2,x*50);
+const C=[['Separately','#2367c9',x=>220-4*x*x-10*x-Math.min(2,x*50),x=>220-4*x*x],['Shunt','#168a52',sh,x=>220-6*x-8*x*x],
+['Series','#8b5cf6',x=>268*(1-Math.exp(-x*2))-20*x-8*x*x,x=>268*(1-Math.exp(-x*2))+8-8*x*x],
+['Over compound','#d9620c',x=>sh(x)+38*x],['Flat compound','#d6457f',x=>sh(x)+26*x],['Under compound','#8a8f3a',x=>sh(x)+14*x],['Differential','#c33',x=>sh(x)-40*x]];
+for(const c of C.slice(3))c[3]=x=>c[2](x)+10*x+Math.min(2,x*50);
+const on=C.map(()=>true);
+C.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.style.borderBottom='4px solid '+c[1];b.setAttribute('aria-pressed',false);b.style.opacity=1;b.onclick=()=>{on[i]=!on[i];b.style.opacity=on[i]?1:.4;chart()};$('lg').appendChild(b)});
+function chart(){const s=clr('ch'),k=$('kd').value,I=+$('il').value,X=v=>40+v*360,Y=v=>270-v*.95;
+ for(let v=0;v<=250;v+=50){W(s,`M40 ${Y(v)}H400`,'var(--line)',.6);T(s,22,Y(v)+4,v)}
+ const xm=k==='o'?1.2:60;for(let i=0;i<=6;i++)T(s,X(i/6),286,+(xm*i/6).toFixed(1));T(s,220,299,k==='o'?'If (A)':k==='i'?'Ia (A)':'Iʟ (A)');$('lg').hidden=k==='o';
+ if(k==='o'){const v=[10,70,130,180,215,240,255];W(s,v.map((e,i)=>(i?'L':'M')+X(i/6)+' '+Y(e)).join(''),'var(--emf)',3);$('ct4').textContent='E0 = PΦZN/(60A): rises with If, then saturates (1500 rpm).';return}
+ const out=[];C.forEach((c,i)=>{if(!on[i])return;const f=c[k==='e'?2:3];let d='';for(let a=0;a<=60;a+=2)d+=(a?'L':'M')+X(a/60)+' '+Y(f(a/50));W(s,d,c[1],2.5);el(s,'circle',{cx:X(I/60),cy:Y(f(I/50)),r:4,fill:c[1]});
+  const n=f(0),l=f(1);out.push(`${c[0]}: ${f(I/50).toFixed(0)} V`+(k==='e'&&i!==2?` (reg ${((n-l)/l*100).toFixed(1)}%)`:''))});
+ W(s,`M${X(I/60)} 20V270`,'var(--mute)',1,{'stroke-dasharray':'4 3'});$('ct4').textContent=out.join(' · ')}
+$('kd').onchange=$('il').oninput=chart;
+
+function box(s,x,w,h,c,label,v){const y=200-h;el(s,'path',{d:`M${x} ${y}h${w}v${h}h${-w}Z`,fill:c});el(s,'path',{d:`M${x} ${y}l12 -10h${w}l-12 10Z`,fill:c,opacity:.65});el(s,'path',{d:`M${x+w} ${y}l12 -10v${h}l-12 10Z`,fill:c,opacity:.45});T(s,x+w/2+4,216,label,null,10);T(s,x+w/2+6,y-15,v.toFixed(0)+' W',null,10)}
+function power(){const s=clr('pf'),IL=+$('pl').value,Ia=IL+1,Eg=220+.2*Ia+2,dev=Eg*Ia,out=220*IL,inp=dev+600,h=v=>Math.max(5,v/inp*160);
+ box(s,6,46,h(inp),'#667','Input',inp);box(s,70,34,h(600),'#b44','Iron+mech',600);box(s,126,46,h(dev),'#168a52','Eg·Ia',dev);
+ [[.2*Ia*Ia,'Ra Cu'],[220,'Field Cu'],[2*Ia,'Brush']].forEach((l,i)=>box(s,190+i*52,30,h(l[0]),'#d9620c',l[1],l[0]));box(s,354,46,h(out),'#2367c9','Output',out);
+ $('pt').textContent=`Ia = ${Ia} A | Eg = 220 + ${Ia}×0.2 + 2 = ${Eg.toFixed(1)} V | input = ${inp.toFixed(1)} W | output = ${out} W | η = ${(out/inp*100).toFixed(2)}%`}
+const reg=()=>{const n=+$('vn').value,f=+$('vf').value;$('vr').textContent=f?((n-f)/f*100).toFixed(2)+'%':''};
+$('pl').oninput=power;$('pz').onclick=()=>{$('pl').value=50;power()};$('vn').oninput=$('vf').oninput=reg;
+
+const TS={'Open circuit':s=>{W(s,'M90 105H170M200 90V50H290V160H200V120M60 50H30V160H120V105');O(s,70,105,'PM',22);O(s,200,105,'G',24);O(s,290,105,'V');B(s,30,80,'DC',34);B(s,30,125,'Rheostat',56);O(s,80,160,'A');B(s,120,125,'Field')},
+'Load':s=>{W(s,'M90 105H170M200 90V45H350V170H200V120M260 45V170');O(s,70,105,'PM',22);O(s,200,105,'G',24);B(s,260,105,'Field');O(s,300,45,'A');O(s,310,105,'V');W(s,'M310 45V170');B(s,350,105,'Load')},
+'Swinburne':s=>{W(s,'M40 45H290V170H40ZM200 45V170M120 45V170');B(s,40,105,'DC');O(s,80,45,'A₀');O(s,120,105,'V');O(s,200,80,'Aₕ');B(s,200,130,'Field');O(s,290,105,'M',24);T(s,340,109,'no load')},
+'Hopkinson':s=>{W(s,'M30 40H330V180H30ZM130 40V180M250 40V180M154 110H226');B(s,30,110,'DC',34);O(s,75,40,'A');O(s,130,110,'M',24);O(s,250,110,'G',24);B(s,200,40,'Switch S');W(s,'M130 75H90V145H130M250 75H300V145H250');B(s,90,110,'Field M',52);B(s,300,110,'Field G',52);T(s,190,100,'coupled')}};
+const info={'Open circuit':'Drive at constant rated speed, vary If and record E0. Gives the magnetisation curve.','Load':'Keep speed constant, increase load and record V and Iʟ. Gives external characteristic; add IaRa for internal.','Swinburne':'Run as a shunt motor on no load. Constant loss Wc = V·I₀ − (I₀ − Ish)²Ra. Predicts efficiency cheaply; ignores armature reaction, heating and commutation at load.','Hopkinson':'Two identical coupled machines. Match voltages, close S, then weaken M field and strengthen G field to load them. The supply gives only the losses, so full-load tests cost little power.'};
+function test(n){const s=clr('ts');TS[n](s);$('tt').textContent=info[n];for(const b of $('tb').children)b.setAttribute('aria-pressed',b.textContent===n)}
+for(const n in TS){const b=document.createElement('button');b.textContent=n;b.onclick=()=>test(n);$('tb').appendChild(b)}
+
+function par(){const s=clr('pa'),L=+$('pi').value,a=+$('e1').value,b=+$('e2').value,V=(10*a+5*b-L)/15,i1=10*(a-V),i2=5*(b-V),X=i=>80+i*2.5,Y=v=>190-(v-200)*4;
+ for(let v=200;v<=240;v+=10){W(s,`M40 ${Y(v)}H400`,'var(--line)',.6);T(s,22,Y(v)+4,v)}for(let i=0;i<=120;i+=30)T(s,X(i),206,i+' A');
+ W(s,`M${X(0)} ${Y(a)}L${X(120)} ${Y(a-12)}`,'#2367c9',2.5);W(s,`M${X(0)} ${Y(b)}L${X(120)} ${Y(b-24)}`,'#d9620c',2.5);W(s,`M40 ${Y(V)}H400`,'var(--emf)',1.5,{'stroke-dasharray':'5 4'});
+ for(const [i,c] of[[i1,'#2367c9'],[i2,'#d9620c']])el(s,'circle',{cx:X(i),cy:Y(V),r:5,fill:c});
+ $('pp').textContent=`V = ${V.toFixed(1)} V | I1 = ${i1.toFixed(1)} A | I2 = ${i2.toFixed(1)} A`+(i1<0||i2<0?' | a negative current means that machine is motoring':'')}
+$('pi').oninput=$('e1').oninput=$('e2').oninput=par;$('pr').onclick=()=>{$('pi').value=90;$('e1').value=$('e2').value=230;par()};
+function eq(){const s=clr('eq');W(s,'M40 25H370M40 165H370');T(s,385,29,'+');T(s,385,169,'−');for(const x of[110,260]){W(s,`M${x} 25V165M${x} 80H${x+60}V165`);B(s,x,52,'Series F',56);O(s,x,122,'G',20);B(s,x+60,122,'Shunt F',52)}W(s,'M110 80H260','var(--cur)',5);T(s,205,74,'equalizer bar','var(--cur)')}
+
+const old=[1,2,3].map(n=>$('t'+n).onclick);
+const sel=n=>{for(let i=1;i<=5;i++){$('m'+i).hidden=i!==n;$('t'+i).setAttribute('aria-pressed',i===n)}};
+old.forEach((f,i)=>$('t'+(i+1)).onclick=()=>{$('m4').hidden=$('m5').hidden=true;$('t4').setAttribute('aria-pressed',false);$('t5').setAttribute('aria-pressed',false);f()});
+$('t4').onclick=()=>{sel(4);circ();chart()};$('t5').onclick=()=>{sel(5);power();reg();test('Open circuit');par();eq()};
+requestAnimationFrame(tick);
+})();
+</script></body></html>

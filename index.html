@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Interactive study tools for DC generator anatomy, windings, and performance.">
+  <title>DC Generator Study Helpers</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px/1.5 system-ui, sans-serif;
+      color: #17212b;
+      background: #e8edf1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { max-width: 760px; margin: 0 auto; }
+    h1 { margin: 0 0 8px; }
+    .intro { margin: 0 0 24px; color: #465461; }
+    .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    article {
+      padding: 20px;
+      border: 1px solid #c3ccd4;
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 4px 16px #17212b16;
+    }
+    h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    article p { min-height: 3em; margin: 0 0 18px; color: #465461; }
+    a {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 7px;
+      background: #086b9b;
+      color: #fff;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    a:hover { background: #064d72; }
+    a:focus-visible { outline: 3px solid #f0a51b; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>DC Generator Study Helpers</h1>
+    <p class="intro">Explore interactive models and concepts for DC generators.</p>
+    <section class="tools" aria-label="Study tools">
+      <article>
+        <h2>Generator Test Bench</h2>
+        <p>Explore a four-pole DC shunt generator and vary its operating speed.</p>
+        <a href="./dc_generator.html">Open test bench</a>
+      </article>
+      <article>
+        <h2>Generator Anatomy</h2>
+        <p>Study construction, windings, EMF, armature reaction, characteristics, and performance.</p>
+        <a href="./DC%20Generator%20Anatomy.html">Open anatomy guide</a>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

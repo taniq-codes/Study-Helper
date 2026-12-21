@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DC generator test bench: Stage 1</title>
+<style>
+:root{color-scheme:light;--ink:#17212b;--muted:#465461;--line:#c3ccd4;--accent:#075e8a}
+body{margin:0;background:#e8edf1;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 4px 16px #17212b16}
+.row{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center;padding:10px 16px;border-top:1px solid #d9e0e6}
+svg{display:block;width:100%;height:auto;background:linear-gradient(145deg,#fff 15%,#f0f4f7 100%)}path,line{stroke-linejoin:round;stroke-linecap:round}
+svg path[data-p]{cursor:pointer;transition:filter .12s ease}
+svg path.part-hovered{stroke:#17212b!important;stroke-width:1.5!important;filter:drop-shadow(0 0 1.4px #fff)}
+button{font:inherit;font-weight:650;padding:6px 14px;border:1px solid #075078;border-radius:7px;background:#086b9b;color:#fff;cursor:pointer;transition:background .12s ease,transform .12s ease}
+button:hover{background:#064d72}button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid #f0a51b;outline-offset:3px}
+input{width:min(320px,60vw);vertical-align:middle;accent-color:var(--accent);cursor:pointer}
+label{font-weight:650}#name{min-height:3em;color:#142a3b;font-weight:500;background:#f1f7fa}#out{font-variant-numeric:tabular-nums;color:#132b3a}
+p{color:var(--muted);font-size:13px}
+</style></head><body><main>
+<div class="card">
+<div class="row"><b>Fig 1</b><b>4-pole DC shunt generator, quarter cutaway</b></div>
+<svg id="s" role="img" aria-label="Isometric test bench with a motor-driven DC generator"></svg>
+<div class="row"><label>Speed <input id="n" type="range" min="0" max="1800" step="10" value="1500"></label>
+<span><button id="w"></button> <button id="go"></button></span></div>
+<div class="row" id="out" aria-live="polite"></div>
+<div class="row" id="name">Hover or tap a part to see its name and job.</div>
+</div>
+<p><b>Simplifications in Stage 1:</b> rotation is slowed 125×. Flux is held at the rated 24 mWb, so the rheostat, load switches, oscilloscope and plotter are not yet live. The voltmeter shows generated EMF E<sub>g</sub>, ignoring the small shunt-field current drop and brush drop. Coil end connections are not drawn: the lap/wave switch changes only the number of parallel paths A (a real armature cannot be rewound by a switch). Parts inside the cut quadrant are shortened so the armature shows.</p>
+</main><script>
+const R=Math.PI/180,sA=Math.sin(58*R),cA=Math.cos(58*R),sE=.5,cE=Math.cos(30*R),V=[cA*cE,sA*cE,sE],Z=96;
+const pr=([x,y,z])=>[x*sA-y*cA,(x*cA+y*sA)*sE-z*cE];
+const IRON=[211,22,56],DARK=[215,24,31],STEEL=[204,24,72],CU=[25,76,48],BRASS=[45,83,48],MICA=[54,45,88],CARB=[220,12,23],CUT=[5,78,52],WOOD=[28,43,43],PAPER=[48,38,94],BLUE=[202,72,43],FIELD=[157,62,38],INTERPOLE=[278,56,48],NORTH=[5,72,48],SOUTH=[215,72,45];
+let out=[];
+function F(p,n,c,id,L=2,curve){if(n[0]*V[0]+n[1]*V[1]+n[2]*V[2]<=.001)return;
+ let d=0;for(const q of p)d+=q[0]*V[0]+q[1]*V[1]+q[2]*V[2];
+ const l=c[2]+(n[0]*.2+n[1]*.35+n[2]*.91)*22-11;
+ out.push({L,d:d/p.length,id,h:c[0],s:c[1],l,e:curve?7:22,path:'M'+p.map(q=>pr(q).map(v=>v.toFixed(1))).join('L')+'Z'})}
+const P=(x,r,t)=>[x,r*Math.cos(t*R),Z+r*Math.sin(t*R)];
+function ring(id,c,x0,x1,r0,r1,a0=0,a1=360,step=15,sl=1,cut){
+ const n=Math.max(1,Math.round((a1-a0)/step)),d=(a1-a0)/n;
+ for(let j=0;j<sl;j++){const u=x0+(x1-x0)*j/sl,v=x0+(x1-x0)*(j+1)/sl;
+  for(let i=0;i<n;i++){const t=a0+i*d,w=t+d,m=(t+w)/2*R,N=[0,Math.cos(m),Math.sin(m)];
+   F([P(u,r1,t),P(v,r1,t),P(v,r1,w),P(u,r1,w)],N,c,id,2,1);
+   if(r0)F([P(u,r0,t),P(v,r0,t),P(v,r0,w),P(u,r0,w)],[0,-N[1],-N[2]],c,id,2,1);
+   if(j==sl-1)F([P(v,r0,t),P(v,r1,t),P(v,r1,w),P(v,r0,w)],[1,0,0],c,id,2,1)}
+  if(a1-a0<359){const k=cut||c;
+   F([P(u,r0,a0),P(v,r0,a0),P(v,r1,a0),P(u,r1,a0)],[0,Math.sin(a0*R),-Math.cos(a0*R)],k,id);
+   F([P(u,r0,a1),P(v,r0,a1),P(v,r1,a1),P(u,r1,a1)],[0,-Math.sin(a1*R),Math.cos(a1*R)],k,id)}}}
+/* stationary pole parts: shortened inside the cut quadrant 0..90 deg */
+function pole(id,c,x0,x1,r0,r1,a0,a1){const cuts=[a0,...[0,90,360].filter(v=>v>a0&&v<a1),a1];
+ for(let i=1;i<cuts.length;i++){const a=cuts[i-1],b=cuts[i],m=((a+b)/2+360)%360,q=m<90;
+  ring(id,c,x0,q?Math.min(x1,-12):x1,r0,r1,a,b,9,3,q?CUT:0)}}
+function box(id,c,x0,x1,y0,y1,z0,z1,L){
+ F([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],[0,0,1],c,id,L);
+ F([[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],[1,0,0],c,id,L);
+ F([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],[0,1,0],c,id,L)}
+function cyl(id,c,x,y,r,z0,z1,L){const top=[];for(let i=0;i<20;i++){const a=i*18*R,b=a+18*R,m=a+9*R,p=(t,z)=>[x+r*Math.cos(t),y+r*Math.sin(t),z];
+ F([p(a,z0),p(b,z0),p(b,z1),p(a,z1)],[Math.cos(m),Math.sin(m),0],c,id,L,1);top.push(p(a,z1))}F(top,[0,0,1],c,id,L)}
+const disc=(id,c,x,y,z,r,L)=>F([...Array(32)].map((_,i)=>[x+r*Math.cos(i*11.25*R),y,z+r*Math.sin(i*11.25*R)]),[0,1,0],c,id,L);
+
+function fixed(){
+ for(const x of[-228,132])for(const y of[-155,165])box('bench',DARK,x,x+12,y-6,y+6,-62,-14,-1);
+ box('bench',WOOD,-240,155,-165,175,-14,0,0);box('panel',[150,10,70],-230,145,-165,-155,0,232,.2);
+ for(const x of[-222,137])for(const z of[9,222])disc('panel',DARK,x,-154.9,z,2.5,.4);
+ for(const[id,x]of[['mN',-180],['mV',-108],['mA',-36]]){disc(id,DARK,x,-154.8,178,31,.4);disc(id,PAPER,x,-154.6,178,27,.5)}
+ box('scope',DARK,30,135,-155,-122,128,200,.6);
+ F([[40,-121.8,140],[105,-121.8,140],[105,-121.8,190],[40,-121.8,190]],[0,1,0],[150,30,84],'scope',.7);
+ for(const z of[145,162,180])cyl('scope',STEEL,120,-119,4,z-3,z+3,.8);
+ for(const y of[-52,38])box('foot',IRON,-62,38,y,y+16,0,34,1);
+ ring('yoke',IRON,-66,45,72,82,90,360,15,4,CUT);
+ for(let i=0;i<4;i++){const a=i*90,N=i%2?'S':'N',I=i%2?'iN':'iS';
+  pole(N,N=='N'?NORTH:SOUTH,-40,32,58,72,a-11,a+11);pole(N,N=='N'?[5,58,61]:[215,58,58],-40,32,52,58,a-27,a+27);
+  pole('field',FIELD,-45,37,60,70,a-20,a-11);pole('field',FIELD,-45,37,60,70,a+11,a+20);
+  pole(I,DARK,-40,32,52,72,a+40,a+50);pole('icoil',INTERPOLE,-43,35,60,69,a+36,a+40);pole('icoil',INTERPOLE,-43,35,60,69,a+50,a+54);
+  ring('brush',CARB,54,66,30.5,42,a-5,a+5,10);ring('holder',BRASS,53,67,42,46,a-8,a+8,8);
+  for(let k=0;k<4;k++)ring('spring',STEEL,57,63,47+k*3,48.4+k*3,a-4,a+4,8);
+  ring('holder',BRASS,56,68,59,62,a-6,a+6,6)}
+ ring('shield',STEEL,-76,-66,17,82,90,360,15,1,CUT);ring('bearing',DARK,-80,-64,9,17);
+ ring('holder',DARK,68,71,59,65,90,360,15);
+ for(const a of[150,210,270]){ring('shield',STEEL,45,84,76,82,a-4,a+4);ring('shield',STEEL,84,90,17,82,a-5,a+5,10)}
+ ring('bearing',DARK,83,95,9,18);
+ ring('tbox',STEEL,-52,8,82,92,116,140,8,3);
+ ['A1','A2','F1','F2'].forEach((t,i)=>ring(t,BRASS,-46+i*14,-39+i*14,92,100,126,131));
+ ring('motor',BLUE,-214,-134,9,48,0,360,15,3);for(let x=-204;x<-146;x+=12)ring('motor',BLUE,x,x+4,48,54);
+ ring('motor',DARK,-134,-126,9,36);for(const y of[-42,26])box('motor',DARK,-205,-145,y,y+16,0,52,1);
+ ring('motor',DARK,-190,-160,52,66,70,110,10);
+ box('rheo',DARK,-185,-135,112,152,0,14,3);cyl('rheo',STEEL,-160,132,15,14,26,4);box('rheo',CARB,-161.5,-158.5,132,146,26,28,5);
+ box('lapwave',DARK,-112,-72,118,150,0,10,3);
+ for(let i=0;i<4;i++){const x=-52+i*26;box('load',DARK,x,x+16,128,154,0,7,3);box('load',BRASS,x+6,x+10,132,146,7,13,4);
+  cyl('res',PAPER,x+8,108,7,0,22,3);for(const z of[5,10,15])cyl('res',CU,x+8,108,7.6,z,z+2,3.5+z/100)}
+ box('plot',STEEL,66,148,76,158,0,10,3);box('plot',PAPER,74,142,84,150,10,11,3.6);
+ box('plot',DARK,88,94,78,156,18,23,4);box('plot',DARK,88,94,76,82,11,18,3.8);box('plot',CARB,86,96,112,122,13,30,5);
+}
+function moving(th){
+ for(let x=-134;x<100;x+=13)ring('shaft',STEEL,x,Math.min(x+13,100),0,9,th,th+360,30);
+ ring('shaft',CARB,95,101,0,10,th-10,th+10,20);
+ for(const x of[-119,-108]){ring('coupling',DARK,x,x+10,9,26,0,360,20)}
+ for(let i=0;i<4;i++)ring('coupling',STEEL,-98,-94,16,22,th+i*90-8,th+i*90+8,16);
+ for(let i=0;i<7;i++)ring('fan',DARK,-61,-55,9,48,th+i*51.43-7,th+i*51.43+7,14);
+ ring('core',IRON,-40,30,9,40,th,th+360,360/21,2);
+ for(let i=0;i<21;i++){const t=th+i*360/21;
+  ring('core',IRON,-40,30,40,48,t-5,t+5,10,2);ring('coil',CU,-40,30,40,45.5,t+5,t+12.14,8,2);
+  ring('coil',CU,30,39,31,44,t+4,t+13,9);ring('riser',CU,41,47,30,35,t+6,t+11,5);
+  ring('comm',BRASS,46,76,13,30,t+.9,t+16.2,15.3,2);ring('mica',MICA,46,76,13,29.7,t-.9,t+.9,2,2)}
+}
+const INFO={bench:['Test bench','Holds the drive motor, generator and instruments.'],panel:['Instrument panel','Carries the meters and oscilloscope.'],
+yoke:['Yoke','Mechanical frame and return path for the pole flux.'],
+N:['Main pole, N, with pole shoe','Sends flux into the armature. The shoe spreads it over a wider arc and holds the field coil.'],
+S:['Main pole, S, with pole shoe','Receives flux from the armature. Main poles alternate N and S.'],
+field:['Shunt field coil (252 Ω total)','Carries the field current that magnetises the main poles.'],
+iN:['Interpole, N','Aids commutation. In a generator it has the polarity of the next main pole ahead.'],
+iS:['Interpole, S','Aids commutation. In a generator it has the polarity of the next main pole ahead.'],
+icoil:['Interpole winding','In series with the armature, so its MMF rises with load current.'],
+core:['Laminated armature core, 21 slots','Carries flux and coils. Laminations limit eddy-current loss.'],
+coil:['Armature coils, 21 × 10 turns, Z = 420','Cut the pole flux, so an alternating EMF is induced in each.'],
+riser:['Commutator risers','Join coil ends to commutator segments.'],
+comm:['Commutator, 21 segments','Reverses each coil’s connection so the brushes see DC.'],
+mica:['Mica strips','Insulate neighbouring segments.'],
+brush:['Carbon brush (4)','Collects current from the commutator. Sits in line with a main pole, connected to coils at the neutral axis.'],
+holder:['Brush holder and rocker ring','Keeps each brush in position. Turning the rocker shifts the brush axis.'],
+spring:['Brush spring','Keeps even contact pressure as the brush wears.'],
+shaft:['Shaft','Transmits the drive motor’s torque to the armature.'],bearing:['Bearing','Supports the shaft with little friction.'],
+shield:['End shield','Holds a bearing centred in the yoke.'],fan:['Cooling fan','Draws air through the machine to remove heat.'],
+tbox:['Terminal box','Brings the armature and field ends out.'],
+A1:['Terminal A1','One end of the armature circuit.'],A2:['Terminal A2','Other end of the armature circuit.'],
+F1:['Terminal F1','One end of the shunt field.'],F2:['Terminal F2','Other end of the shunt field.'],
+foot:['Mounting feet','Bolt the yoke down and take the reaction torque.'],
+motor:['Drive motor','Prime mover: sets the generator speed.'],coupling:['Coupling','Joins the motor shaft to the generator shaft.'],
+rheo:['Field rheostat','Adds resistance to the shunt field. Goes live in Stage 4.'],
+lapwave:['Lap / wave switch','Lap: A = P = 4. Wave: A = 2. 21 coils suit both (commutator pitch 10 or 11 for wave). Click to switch.'],
+load:['Load switches','Connect load resistors. Go live in Stage 4.'],res:['Load resistors','Draw armature current once switched in (Stage 4).'],
+scope:['Oscilloscope','Will compare coil AC with brush DC in Stage 2.'],plot:['Pen plotter','Will draw the OCC and field-resistance line in Stage 4.'],
+mN:['Tachometer','Shows shaft speed, 0 to 1800 rpm.'],mV:['Voltmeter','Shows generated EMF, 0 to 600 V.'],mA:['Ammeter','Shows load current, 0 to 50 A. No load yet.']};
+const svg=document.getElementById('s'),NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+fixed();const still=out;
+const xs=[],ys=[];for(const f of still){const n=f.path.match(/-?[\d.]+/g);for(let i=0;i<n.length;i+=2){xs.push(+n[i]);ys.push(+n[i+1])}}
+const x0=Math.min(...xs)-10,y0=Math.min(...ys)-10;
+svg.setAttribute('viewBox',[x0,y0,Math.max(...xs)-x0+10,Math.max(...ys)-y0+10].join(' '));
+const g=el('g',{}),top_=el('g',{}),pool=[];
+const needles=[['mN',-180,'rpm',0,1800],['mV',-108,'V',0,600],['mA',-36,'A',0,50]].map(([id,x,u,lo,hi])=>{
+ const at=(dx,dz)=>pr([x+dx,-154.4,178+dz]),m=(dx,dz,t)=>{const[a,b]=at(dx,dz);el('text',{transform:`matrix(${sA} ${cA*sE} 0 ${cE} ${a} ${b})`,'text-anchor':'middle','font-size':7,'data-p':id},top_).textContent=t};
+ for(let i=0;i<=10;i++){const t=(150-i*12)*R,[a,b]=at(22*Math.cos(t),22*Math.sin(t)),[c,d]=at(26*Math.cos(t),26*Math.sin(t));el('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#333','stroke-width':.8},top_)}
+ m(-17,1,lo);m(17,1,hi);m(0,-15,u);
+ const line=el('line',{stroke:'#b23a2b','stroke-width':1.8,'data-p':id},top_);
+ return v=>{const t=(150-120*v/hi)*R,[a,b]=at(0,-3),[c,d]=at(23*Math.cos(t),-3+23*Math.sin(t)+3);line.setAttribute('x1',a);line.setAttribute('y1',b);line.setAttribute('x2',c);line.setAttribute('y2',d)}});
+for(let i=1;i<6;i++){const a=pr([40+i*65/6,-121.6,140]),b=pr([40+i*65/6,-121.6,190]);el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:'#6a8a78','stroke-width':.4},top_)}
+let N=1500,A=4,th=0,hover='',run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){out=[];moving(th);
+ box('lapwave',BRASS,A==4?-106:-86,A==4?-98:-78,126,142,10,24,4);
+ const all=still.concat(out).sort((a,b)=>a.L-b.L||a.d-b.d);
+ while(pool.length<all.length)pool.push(el('path',{},g));
+ pool.forEach((p,i)=>{const f=all[i];if(!f){p.setAttribute('d','');return}
+  const on=f.id==hover;if(p.f===f&&p.on===on)return;p.f=f;p.on=on;p.setAttribute('d',f.path);p.dataset.p=f.id;
+  p.classList.toggle('part-hovered',on);
+  p.setAttribute('fill',on?'#ffe27a':`hsl(${f.h} ${f.s}% ${f.l}%)`);
+  p.setAttribute('stroke',on?'#17212b':`hsl(${f.h} ${f.s}% ${f.l-f.e}%)`);p.setAttribute('stroke-width',on?1.5:.55)})}
+function read(){const phi=.024,E=phi*420*N*4/(60*A),w=2*Math.PI*N/60,K=4*420/(2*Math.PI*A);
+ needles[0](N);needles[1](E);needles[2](0);
+ $('out').innerHTML=`<span>N = ${N} rpm · Φ = 24 mWb · Z = 420 · P = 4 · A = ${A} (${A==4?'lap':'wave'})</span>
+ <b>E<sub>g</sub> = ΦZNP/60A = ${E.toFixed(1)} V</b><span>K<sub>a</sub> = PZ/2πA = ${K.toFixed(2)} · ω = ${w.toFixed(1)} rad/s · <b>E<sub>a</sub> = K<sub>a</sub>Φω = ${(K*phi*w).toFixed(1)} V</b> · coil frequency PN/120 = ${(N/30).toFixed(1)} Hz</span>`;
+ $('w').textContent=A==4?'Switch to wave':'Switch to lap';$('go').textContent=run?'Pause':'Rotate'}
+const swap=()=>{A=6-A;read();draw()};
+$('n').oninput=e=>{N=+e.target.value;read()};$('w').onclick=swap;$('go').onclick=()=>{run=!run;read()};
+function point(e){const id=e.target.dataset&&e.target.dataset.p;if(!id||id==hover)return;hover=id;
+ $('name').innerHTML=`<span><b>${INFO[id][0]}.</b> ${INFO[id][1]}</span>`;draw()}
+svg.addEventListener('pointermove',point);svg.addEventListener('pointerdown',e=>{point(e);if(e.target.dataset.p=='lapwave')swap()});
+let last=0,seen=true;new IntersectionObserver(v=>seen=v[0].isIntersecting).observe(svg);
+function tick(t){const dt=t-last;if(dt>40){last=t;if(run&&seen&&N){th=(th+N/1500*72*Math.min(dt,100)/1000)%360;draw()}}requestAnimationFrame(tick)}
+read();draw();requestAnimationFrame(tick);
+</script></body></html>
